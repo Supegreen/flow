@@ -705,7 +705,11 @@ function buildInfini(R,m){
   const pt=(u,v)=>P(u,v-R/2);
   const cross=j=>(j>=m&&j<m+R)||(j>=n0+na+m&&j<n0+na+m+R);
   return GEOS[id]=ringGeo('infini',R,L,pt,{prep:g=>{g.noEnd=new Set();
-      for(let j=0;j<L;j++)if(cross(j))for(let k=0;k<R;k++){g.noEnd.add(k*L+j);if(k<R-1)g.cut.add((k*L+j)*1000+(k+1)*L+j)}}},
+      for(let j=0;j<L;j++)if(cross(j))for(let k=0;k<R;k++){g.noEnd.add(k*L+j);if(k<R-1)g.cut.add((k*L+j)*1000+(k+1)*L+j)}
+      // comme une route : la 2e ligne droite passe sur un pont, la 1re passe dessous
+      const j0=n0+na+m,j1=j0+R,P0=g.nm(pt(j0,0)),P1=g.nm(pt(j1,0)),P2=g.nm(pt(j1,R)),P3=g.nm(pt(j0,R));
+      g.over=new Set();for(let j=j0;j<j1;j++)for(let k=0;k<R;k++)g.over.add(k*L+j);
+      g.deck={poly:[P0,P1,P2,P3],rails:[[P0,P1],[P3,P2]]}}},
     seg=>[seg(0,L,0,4*L),seg(0,L,R,4*L)]);
 }
 const Q=(id,shape,label,W,H,ex)=>({...P(id,shape,label,W,H),salt:true,...ex});
@@ -1394,7 +1398,8 @@ function cellAt(e){
     if(cand.length<2)return cand.length?cand[0]:-1;
     // deux cases l'une sur l'autre : on prend celle qui continue le fil en cours, sinon celle qui porte déjà un fil
     if(active>=0){const ap=paths[active],last=ap[ap.length-1],f=cand.find(i=>i===last)??cand.find(i=>adj(last,i))??cand.find(i=>ap.includes(i));if(f!=null)return f}
-    return cand.find(i=>dots[i]>=0)??cand.find(i=>paths.some(p=>p.includes(i)))??cand[0];
+    const hasW=i=>paths.some(p=>p.includes(i));
+    return cand.find(i=>dots[i]>=0)??cand.find(i=>hasW(i)&&cube.over&&cube.over.has(i))??cand.find(hasW)??cand[0];
   }
   if(cube){   // cube : la case (losange) sous le doigt
     const u=(e.clientX-r.left)/r.width*boardW(),v=(e.clientY-r.top)/r.height*boardH();
@@ -1792,7 +1797,7 @@ function renderRecipe(){
   if(walls.size){el.innerHTML='<small>▮ Les lasers ne traversent pas les murs.</small>';el.classList.add('show');return}
   if(bridges.size){el.innerHTML='<small>▢ Pont : deux couleurs peuvent s\'y croiser, chacune tout droit.</small>';el.classList.add('show');return}
   if(cube&&cube.kind==='cible'){el.innerHTML='<small>⭕ Cible : chaque anneau se referme, un fil peut en faire le tour.</small>';el.classList.add('show');return}
-  if(cube&&cube.kind==='infini'){el.innerHTML='<small>∞ Infini : au croisement, les fils passent tout droit, l\'un par-dessus l\'autre.</small>';el.classList.add('show');return}
+  if(cube&&cube.kind==='infini'){el.innerHTML='<small>∞ Infini : comme une route, une voie passe sur le pont et l\'autre dessous (on y va tout droit).</small>';el.classList.add('show');return}
   if(cube){el.innerHTML='<small>🧊 Cube : les fils passent d\'une face à l\'autre par les arêtes.</small>';el.classList.add('show');return}
   if(hex){el.innerHTML='<small>⬢ Hexagones : chaque case a 6 voisines, les fils peuvent aussi partir en biais.</small>';el.classList.add('show');return}
   if(warps.size){el.innerHTML='<small>▸ Flèche au bord : glisse hors de la grille, le fil revient du côté opposé. Reprends-le là-bas.</small>';el.classList.add('show');return}
@@ -1906,12 +1911,13 @@ function draw(){
   }
   // câbles / rayons
   ctx.lineCap='round';ctx.lineJoin='round';
-  VP.forEach((p,c)=>{
-    if(p.length<2)return;
+  const wires=only=>VP.forEach((p,c)=>{
+    if(p.length<2||(only&&!p.some(i=>only.has(i))))return;
     const col=COLORS[c],on=litV(c);
     // tracé du fil ; à un passage, le trait va jusqu'au bord puis repart du bord opposé
     const trace=()=>{ctx.beginPath();p.forEach((i,k)=>{const[x,y]=cc(i);if(!k){ctx.moveTo(x,y);return}
       const q=p[k-1];
+      if(only&&!only.has(q)&&!only.has(i)){ctx.moveTo(x,y);return}
       if(cube&&cube.face(q)!==cube.face(i)){const[mx,my]=cube.mid(q,i);ctx.lineTo(mx*s,my*s)}   // le fil passe par l'arête
       if(cube&&cube.via){const w=cube.via(q,i);if(w)ctx.lineTo(w[0]*s,w[1]*s)}             // plateaux ronds : le fil suit l'arc
       if(warps.size&&!gridAdj(q,i)){const[qx,qy]=cc(q),hz=((q/W)|0)===((i/W)|0),dx=hz?(q%W===W-1?1:-1):0,dy=hz?0:(((q/W)|0)===H-1?1:-1);
@@ -1926,7 +1932,7 @@ function draw(){
       ctx.strokeStyle=col;ctx.lineWidth=s*.19;trace();ctx.stroke();                   // rayon
       ctx.shadowBlur=0;ctx.globalCompositeOperation='source-over';
       ctx.strokeStyle=on?'#fff':'rgba(255,255,255,.8)';ctx.lineWidth=s*.07;trace();ctx.stroke(); // cœur blanc
-      spawnSparks(p,col,on);
+      if(!only)spawnSparks(p,col,on);
     }else if(T.style==='dots'){
       ctx.strokeStyle=col;ctx.lineWidth=s*.3;trace();ctx.stroke();
     }else{
@@ -1939,6 +1945,21 @@ function draw(){
       }
     }
   });
+  wires();
+  // Infini : le pont. Son tablier recouvre la route du dessous, puis on redessine les fils qui passent dessus.
+  if(cube&&cube.deck){
+    const D=cube.deck;ctx.save();
+    ctx.beginPath();D.poly.forEach(([x,y],k)=>k?ctx.lineTo(x*s,y*s):ctx.moveTo(x*s,y*s));ctx.closePath();ctx.clip();
+    ctx.fillStyle=T.cell;ctx.fill();
+    VP.forEach((p,c)=>{ctx.fillStyle=rgba(COLORS[c],isDone(c)?.2:.1);for(const i of p)if(cube.over.has(i))fillCell(i)});
+    ctx.strokeStyle=T.grid;ctx.lineWidth=thin;for(const i of cube.over){quadPath(i);ctx.stroke()}
+    ctx.lineCap='round';ctx.lineJoin='round';wires(cube.over);
+    ctx.restore();
+    // garde-corps du pont (avec une ombre pour donner du relief)
+    ctx.strokeStyle=T.edge;ctx.lineWidth=thick*1.4;ctx.lineCap='butt';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=s*.3;
+    for(const[a,b]of D.rails){ctx.beginPath();ctx.moveTo(a[0]*s,a[1]*s);ctx.lineTo(b[0]*s,b[1]*s);ctx.stroke()}
+    ctx.shadowBlur=0;ctx.lineCap='round';
+  }
   // ponts : le fil horizontal passe « par-dessus » (on le redessine avec un liseré sombre)
   if(bridges.size)for(const b of bridges){
     const c=VP.findIndex(p=>p.includes(b)&&oriAt(p,b)==='h');if(c<0)continue;
