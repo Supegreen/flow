@@ -64,6 +64,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 canvas{touch-action:none;filter:drop-shadow(0 0 7px var(--b)) drop-shadow(0 0 18px var(--glow))}
 footer{display:flex;gap:10px;justify-content:center;align-items:center}
 footer .rb{width:50px;height:50px;font-size:21px}
+body.winlock #btnNext,body.winlock #btnPrev{opacity:.35;pointer-events:none}
 #btnHint{width:auto;border-radius:999px;padding:0 18px;gap:8px;font-weight:800;font-size:19px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:rgba(20,18,80,.95);border:1.5px solid var(--line);box-shadow:0 0 14px var(--glow);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;text-align:center;max-width:90%;z-index:9}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -1164,6 +1165,7 @@ let tuto=!save.tuto;      // tutoriel du premier lancement
 const cv=$('#cv'),ctx=cv.getContext('2d');
 
 function load(pk,l,o={}){
+  setWinLock(false);
   pack=pk;W=pk.W;H=pk.H;level=l;won=false;mode=o.mode||'normal';
   // graine du niveau : les anciens packs gardent leur formule (mêmes niveaux qu'avant),
   // les nouveaux packs (salt) ajoutent un nombre tiré de leur identifiant
@@ -1390,7 +1392,12 @@ function replayView(){
     const n=Math.floor(pos-st)+1;full[c]=n>=p.length;return n<=0?[]:p.slice(0,Math.min(p.length,n))});
   return{paths:ps,full};
 }
+// winLock : un niveau vient d'être terminé et son écran de fin n'est pas encore refermé.
+// Pendant ce temps, ◀ / ▶ en bas sont bloqués (sinon on change de niveau avant l'animation, puis « Suivant » saute un niveau).
+let winLock=false;
+const setWinLock=v=>{winLock=v;document.body.classList.toggle('winlock',v)};
 function showWin(title,stars,lines,a,b){
+  setWinLock(true);
   $('#winTitle').textContent=title;
   $('#winIcon').textContent='⏱';$('#winIcon').style.display=stars?'none':'';
   $('#winStars').innerHTML='';$('#winStars').style.display=stars?'':'none';
@@ -1398,14 +1405,15 @@ function showWin(title,stars,lines,a,b){
   const gifts=stars?lines:[];
   $('#winText').innerHTML=(stars?[]:lines).map(l=>'<div>'+l+'</div>').join('');
   const myRun=++giftRun;
-  const set=(el,def)=>{el.style.display=def?'':'none';if(def){el.textContent=def[0];el.onclick=()=>{$('#win').classList.remove('show');if(def[1])def[1]()}}};
+  const set=(el,def)=>{el.style.display=def?'':'none';if(def){el.textContent=def[0];el.onclick=()=>{$('#win').classList.remove('show');setWinLock(false);if(def[1])def[1]()}}};
   set($('#btnWinA'),a);set($('#btnWinB'),b);
   // bouton « un indice contre une pub » (une fois par niveau terminé ; pas en mode chrono)
   const ad=$('#btnAd');ad.style.display=stars?'':'none';ad.disabled=false;ad.innerHTML='+1 indice'+FILM;ad.onclick=()=>watchAd(ad);
   // bouton « Partager » : un petit texte de résultat (sans grille, sans données perso)
   const sh=$('#btnShare'),txt=winShare;winShare=null;
   sh.style.display=txt?'':'none';sh.textContent='Partager';sh.onclick=()=>shareResult(txt,sh);
-  setTimeout(()=>{$('#win').classList.add('show');if(stars)playStars(stars);
+  setTimeout(()=>{if(!winLock)return;   // on a quitté le niveau entre-temps (bouton ←) : pas d'écran de fin
+    $('#win').classList.add('show');if(stars)playStars(stars);
     if(gifts.length)setTimeout(()=>{if(myRun===giftRun&&$('#win').classList.contains('show'))showGifts(gifts)},700+stars*520)},winDelay||300);winDelay=0;
 }
 
@@ -1916,8 +1924,8 @@ function go(d){
   if(l<0){if(i===0)return;i--;l=PER_PACK-1}
   load(PACKS[i],l);
 }
-$('#btnNext').onclick=()=>go(1);
-$('#btnPrev').onclick=()=>go(-1);
+$('#btnNext').onclick=()=>{if(!winLock)go(1)};
+$('#btnPrev').onclick=()=>{if(!winLock)go(-1)};
 // Retour en arrière : annule le dernier geste (et fait perdre la couronne, comme couper un fil)
 $('#btnUndo').onclick=()=>{
   if(won||active>=0)return;
