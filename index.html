@@ -1,0 +1,2337 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Flow by Teloumy</title>
+<style>
+:root{--a:#a45cff;--b:#3f8cff;--bg1:#1a0b4a;--bg2:#050a2a;
+  --glass:rgba(12,14,62,.72);--line:color-mix(in srgb,var(--b) 55%,transparent);--glow:color-mix(in srgb,var(--a) 45%,transparent)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html{background:var(--bg2)}
+html,body{height:100%;color:#fff;font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow:hidden}
+/* ---------- fond spatial ---------- */
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:
+  radial-gradient(120% 55% at 90% 0%,color-mix(in srgb,var(--a) 48%,transparent),transparent 62%),
+  radial-gradient(90% 45% at 0% 78%,color-mix(in srgb,var(--b) 32%,transparent),transparent 65%),
+  linear-gradient(var(--bg1),var(--bg2))}
+#stars{display:none}
+#bg::before,#bgHome{content:"";position:absolute;inset:0;background:url(img/fond-jeu.png) center bottom/cover no-repeat;filter:var(--bgf,none)}
+#bgHome{background-image:url(img/fond-accueil.png);opacity:0;transition:opacity .35s}
+body.home #bgHome{opacity:1}
+/* ---------- éléments communs ---------- */
+button{font:inherit;color:#fff;border:0;cursor:pointer;background:none}
+button:active{transform:scale(.95)}
+button:disabled{opacity:.35}
+.rb{width:44px;height:44px;border-radius:50%;flex:none;font-size:18px;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#2a2f9a,#0e1150);border:1.5px solid var(--line);box-shadow:0 0 10px var(--glow),inset 0 1px 0 rgba(255,255,255,.25)}
+.panel{background:var(--glass);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 0 16px var(--glow),inset 0 0 24px rgba(80,90,255,.12)}
+.pill{display:flex;align-items:center;justify-content:center;gap:12px;width:min(250px,74vw);padding:13px 20px;border-radius:999px;font-size:17px;font-weight:700;
+  background:linear-gradient(#1b1a6a,#0c0b3c);border:1.5px solid var(--line);box-shadow:0 0 12px var(--glow),inset 0 1px 0 rgba(255,255,255,.2)}
+.pill.main{width:min(290px,82vw);padding:17px 24px;font-size:23px;background:linear-gradient(180deg,color-mix(in srgb,var(--a) 85%,#fff),color-mix(in srgb,var(--a) 70%,#1a0b6a) 55%,color-mix(in srgb,var(--b) 60%,#12084a));
+  border:2px solid color-mix(in srgb,var(--a) 50%,#fff);box-shadow:0 0 22px var(--a),inset 0 2px 0 rgba(255,255,255,.45)}
+.pill.go{width:min(250px,74vw);padding:15px 24px;font-size:21px;background:linear-gradient(#5dff9a,#17c653 55%,#0b8a37);border:2px solid #b6ffd0;box-shadow:0 0 22px #2dff7c,inset 0 2px 0 rgba(255,255,255,.5);text-shadow:0 1px 2px #064d20}
+.logo{font-style:italic;font-weight:900;letter-spacing:-.5px;position:relative;display:inline-block;line-height:1;filter:drop-shadow(0 0 10px var(--a))}
+.logo i{font-style:italic;background:linear-gradient(180deg,#fff,#8fd8ff 55%,#4aa0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo b{background:linear-gradient(180deg,#ffd0ff,#ff5ce0 45%,#a04bff);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.12em}
+.logo::before{content:"";position:absolute;left:-12%;right:-10%;top:-30%;bottom:-22%;border-radius:50%;border:2px solid transparent;border-top-color:#8fd8ff;border-right-color:#ff5ce0;transform:rotate(-8deg);opacity:.9;pointer-events:none}
+.logo.sm{font-size:27px}.logo.big{font-size:58px}
+/* ---------- écran de jeu ---------- */
+#app{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#lvlName{font-size:20px;color:#fff;text-align:center;font-weight:800;letter-spacing:.3px;line-height:1.15}
+#lvlName b{color:#ff3b4e;text-shadow:0 0 10px rgba(255,40,70,.6)}
+#stats{display:flex;align-items:stretch;font-size:12px;color:#b9c4ff;gap:8px}
+#stats>div{flex:1;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:7px;padding:7px 6px;white-space:nowrap;background:var(--glass);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 0 12px var(--glow)}
+#stats>div>span:first-child{grid-row:span 2;font-size:22px}
+#stats b{color:#fff;font-size:17px;line-height:1}
+#stats #crown{flex:0 0 auto;display:flex;padding:7px 9px}
+#crown{font-size:19px;transition:opacity .3s,filter .3s;filter:drop-shadow(0 0 6px #ffc93c)}
+#crown.lost{opacity:.25;filter:grayscale(1)}
+#crown.off{display:none}
+#tuto{display:none;background:linear-gradient(90deg,var(--b),var(--a));font-weight:700;font-size:14px;text-align:center;padding:10px 12px;border-radius:14px;box-shadow:0 0 14px var(--glow)}
+#tuto.show{display:block}
+#recipe{display:none;flex-direction:column;align-items:center;gap:4px;padding:7px 10px;font-size:13px;font-weight:700}
+#recipe.show{display:flex}
+#recipe div{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+#recipe span{display:inline-flex;align-items:center;gap:4px}
+#recipe i{width:14px;height:14px;border-radius:50%;border:1.5px solid #fff}
+#recipe small{font-weight:400;font-size:11px;color:#b9c4ff;text-align:center}
+#wrap{flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center}
+canvas{touch-action:none;filter:drop-shadow(0 0 7px var(--b)) drop-shadow(0 0 18px var(--glow))}
+footer{display:flex;gap:10px;justify-content:center;align-items:center}
+footer .rb{width:50px;height:50px;font-size:21px}
+#btnHint{width:auto;border-radius:999px;padding:0 18px;gap:8px;font-weight:800;font-size:19px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:rgba(20,18,80,.95);border:1.5px solid var(--line);box-shadow:0 0 14px var(--glow);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;text-align:center;max-width:90%;z-index:9}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ---------- écrans ---------- */
+.screen,.overlay{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));z-index:5;overflow:auto}
+.screen.show,.overlay.show{display:flex}
+.overlay{background:rgba(3,4,26,.84);backdrop-filter:blur(5px);justify-content:center;z-index:6}
+.top{width:100%;max-width:520px;display:flex;align-items:center;gap:10px}
+.top h2{flex:1;text-align:center;font-size:21px;margin-right:44px;text-shadow:0 0 12px var(--a)}
+.col{width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}
+/* accueil */
+#home{justify-content:center;gap:16px}
+#home .tag{color:#cfd6ff;font-size:17px;text-align:center;line-height:1.35;margin:18px 0 10px;text-shadow:0 0 10px var(--b)}
+#home .pill span{width:26px;text-align:center}
+#home .corner{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;font-size:26px;z-index:2}
+#home{padding-bottom:calc(92px + env(safe-area-inset-bottom))}   /* place pour les boutons ronds du bas */
+#hSettings{left:20px}
+#hShop{right:20px}
+#gems{display:none;position:absolute;left:0;right:0;bottom:0;height:150px;pointer-events:none;filter:drop-shadow(0 0 12px var(--a))}
+#gems i{position:absolute;bottom:0;clip-path:polygon(50% 0,100% 38%,78% 100%,22% 100%,0 38%);background:linear-gradient(120deg,#fff 0%,var(--a) 40%,var(--b) 100%)}
+/* niveaux */
+.tabs{display:flex;gap:8px;width:100%;max-width:520px;padding:8px}
+.tabs button{flex:1;min-width:0;padding:9px 4px;border-radius:12px;font-size:13px;font-weight:700;color:#b9c4ff;background:rgba(30,34,110,.6);border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap}
+.tabs button em{font-style:normal;font-size:19px}
+.tabs button.on{color:#fff;background:linear-gradient(color-mix(in srgb,var(--a) 75%,#1a0b6a),color-mix(in srgb,var(--b) 45%,#0c0b3c));border-color:color-mix(in srgb,var(--a) 50%,#fff);box-shadow:0 0 12px var(--a)}
+.tabs button.lock{opacity:.5}
+#sizes{padding:0 0 4px;overflow-x:auto}
+#sizes button{flex:1 0 auto;min-width:64px;flex-direction:row;justify-content:center;font-size:13px;padding:8px 10px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;width:100%;max-width:520px;padding:12px}
+.grid button{aspect-ratio:1;border-radius:12px;font-size:19px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(#20248a,#11134e);border:1.5px solid var(--line);position:relative}
+.grid button small{font-size:10px;letter-spacing:1px;color:#39407e;height:12px}
+.grid button small u{text-decoration:none;color:#ffd23d;text-shadow:0 0 5px #ffb000}
+.grid button.done{border-color:#ffd23d;box-shadow:0 0 9px rgba(255,200,40,.55)}
+.grid button.cur{background:linear-gradient(#3b46e0,#1a1f8a);box-shadow:0 0 12px var(--b)}
+.grid button.crown::after{content:"👑";position:absolute;top:-9px;right:-5px;font-size:13px}
+#totals{padding:10px 22px;font-weight:800;font-size:16px;border-radius:999px}
+/* cartes (boutique, défis, réglages) */
+.card{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.card .ic{font-size:36px;width:52px;text-align:center;filter:drop-shadow(0 0 8px var(--a))}
+.card .tx{flex:1;text-align:left}
+.card .tx b{display:block;font-size:16px}
+.card .tx span{font-size:13px;color:#b9c4ff}
+.buy{padding:9px 14px;border-radius:999px;font-weight:800;font-size:15px;background:linear-gradient(#5dff9a,#17c653 55%,#0b8a37);border:1.5px solid #b6ffd0;box-shadow:0 0 12px #2dff7c;white-space:nowrap}
+.buy.alt{background:linear-gradient(color-mix(in srgb,var(--a) 85%,#fff),color-mix(in srgb,var(--b) 60%,#12084a));border-color:color-mix(in srgb,var(--a) 50%,#fff);box-shadow:0 0 12px var(--a)}
+.note{font-size:13px;color:#b9c4ff;text-align:center;line-height:1.5;max-width:420px}
+/* thèmes */
+#tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:520px}
+#tiles button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:700}
+#tiles .pv{width:100%;aspect-ratio:.8;border-radius:14px;border:2px solid rgba(255,255,255,.25);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#tiles .pv i{width:42%;aspect-ratio:.8;clip-path:polygon(50% 0,100% 40%,50% 100%,0 40%)}
+#tiles .on .pv{border-color:#fff;box-shadow:0 0 16px var(--a)}
+#tiles .on .pv::after{content:"✓";position:absolute;top:5px;right:7px;font-weight:900}
+/* victoire */
+#win .star{font-size:76px;line-height:1;filter:drop-shadow(0 0 22px #ffc400);animation:pop .5s}
+@keyframes pop{0%{transform:scale(.2) rotate(-30deg);opacity:0}70%{transform:scale(1.2)}100%{transform:none;opacity:1}}
+#winTitle{font-size:30px;font-weight:900;background:linear-gradient(#fff3b0,#ffb200);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,180,0,.6));text-align:center}
+#winStars{display:flex;gap:6px;align-items:flex-end;justify-content:center;height:128px;margin:6px 0 2px}
+.st{width:74px;height:74px;position:relative;display:inline-block;margin-bottom:6px}
+.st:nth-child(2){width:118px;height:118px;margin-bottom:0}
+.st svg{width:100%;height:100%;display:block;overflow:visible;position:relative}
+.st:not(.on){filter:grayscale(1) brightness(.42);opacity:.75}
+.st.on{filter:drop-shadow(0 0 9px rgba(255,170,0,.9));animation:flash .65s ease-out both}
+.st.on:nth-child(2){animation-duration:.85s}
+@keyframes flash{0%{opacity:0;transform:scale(4.5);filter:blur(16px)}55%{opacity:1;transform:scale(.85);filter:blur(0)}100%{opacity:1;transform:none;filter:drop-shadow(0 0 9px rgba(255,170,0,.9))}}
+/* halo doré derrière chaque étoile gagnée */
+.st.on::before{content:"";position:absolute;inset:-55%;border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,236,150,.95) 0,rgba(255,190,40,.6) 26%,rgba(255,140,0,.22) 48%,transparent 68%);animation:halo .7s ease-out both;animation-delay:inherit}
+@keyframes halo{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
+/* rayons qui tournent derrière la grande étoile centrale */
+.st.on:nth-child(2)::after{content:"";position:absolute;inset:-58%;border-radius:50%;z-index:-1;pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,232,150,.26) 0 6deg,transparent 6deg 30deg);-webkit-mask:radial-gradient(circle,#000 22%,transparent 64%);mask:radial-gradient(circle,#000 22%,transparent 64%);
+  animation:rays 14s linear infinite,rin .8s ease-out both;animation-delay:inherit}
+@keyframes rays{to{transform:rotate(360deg)}}@keyframes rin{0%{opacity:0}100%{opacity:1}}
+#winTitle,#winText,#win .pill{position:relative;z-index:1}
+#winText{padding:14px 18px;display:flex;flex-direction:column;gap:9px;font-size:15px;min-width:230px;max-width:340px;text-align:left}
+#winText div{display:flex;gap:10px;align-items:flex-start}
+#winText div::before{content:"✓";flex:none;width:21px;height:21px;border-radius:50%;background:#1fd65f;color:#042;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 8px #2dff7c}
+#pause h2{font-size:30px;text-shadow:0 0 14px var(--a)}
+#winText{padding:0;min-width:0;background:none;border:0;box-shadow:none;text-align:center;align-items:center;gap:4px;font-size:14px;color:#e6eaff}
+#winText div{display:block}
+#winText div::before{display:none}
+#winText:empty{display:none}
+#btnAd{font-size:16px}
+/* boutons sans contour */
+.pill,.pill.main,.pill.go,.buy,.buy.alt{border:0}
+.pill{box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+#adS{z-index:8;background:rgba(2,3,18,.96)}
+#adS b{font-size:22px}#adS .n{font-size:64px;font-weight:900;color:#ffd23d;text-shadow:0 0 18px #ffb000}
+/* ---------- sélection des niveaux : mondes en carrousel + chemin de niveaux ---------- */
+.worlds{display:flex;gap:10px;overflow-x:auto;width:100%;max-width:520px;padding:8px 4px 12px;scroll-snap-type:x proximity;flex:none}
+.worlds button{flex:0 0 96px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px 8px;border-radius:18px;background:var(--glass);border:1.5px solid var(--line);font-size:13px;font-weight:700;scroll-snap-align:center}
+.worlds canvas{width:46px;height:46px;opacity:.8}
+.worlds small{font-size:11px;font-weight:400;color:#b9c4ff}
+.worlds .bar{width:80%;height:5px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.worlds .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--a))}
+.worlds .on{border-color:#fff;box-shadow:0 0 14px var(--a);background:linear-gradient(color-mix(in srgb,var(--a) 55%,#12084a),#0c0b3c)}
+.worlds .on canvas{opacity:1}
+.worlds .lock{opacity:.5}
+#sizes button small{font-size:10px;font-weight:400;opacity:.8}
+#sizes button{flex:1 1 0;min-width:0;flex-direction:column;gap:1px;padding:7px 2px;font-size:12px}
+.path{position:relative;display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:520px;padding:8px;flex:none}
+.path svg{position:absolute;left:8px;top:8px;width:calc(100% - 16px);height:calc(100% - 16px);pointer-events:none;overflow:visible}
+.path polyline{fill:none;stroke:var(--b);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;opacity:.5}
+.path polyline.gold{stroke:#ffd23d;opacity:.9;stroke-width:4}
+.path button{aspect-ratio:1;position:relative;display:flex;align-items:center;justify-content:center}
+.path button b{width:76%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;font-weight:800;line-height:1;background:radial-gradient(circle at 35% 30%,#2e35a8,#10134e);border:2px solid var(--line)}
+.path small{font-size:8px;letter-spacing:.5px;color:#3b4288;margin-top:2px;font-weight:400}
+.path small u{text-decoration:none;color:#ffd23d}
+.path .done b{border-color:#ffd23d;box-shadow:0 0 9px rgba(255,200,40,.6)}
+.path .cur b{background:radial-gradient(circle at 35% 30%,#7d88ff,#2a2fb8);box-shadow:0 0 14px var(--b);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.path .crown::after{content:"👑";position:absolute;top:1%;right:6%;font-size:12px}
+.vol{flex-direction:column;align-items:stretch;gap:8px}
+.vol div{display:flex;justify-content:space-between;font-weight:700}
+.vol input{width:100%;accent-color:var(--a);height:28px}
+.sub{font-size:13px;color:#b9c4ff;font-weight:700;margin:2px 4px -6px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;font-size:16px;font-weight:700}
+.sound{display:flex;flex-direction:column;gap:12px;padding:14px 16px;font-size:16px;font-weight:700}
+.sound .line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sound input{width:100%;accent-color:var(--a);height:26px}
+.sound .tabs{padding:0;flex-wrap:wrap}
+.sound .tabs button{flex:1 0 28%}
+/* thèmes : petites vignettes qui montrent un vrai bout de plateau */
+#tiles{grid-template-columns:repeat(4,1fr);gap:8px}
+#tiles button{font-size:11px;gap:4px}
+#tiles canvas{width:100%;aspect-ratio:1;border-radius:12px;border:2px solid rgba(255,255,255,.18);display:block}
+#tiles .on canvas{border-color:#fff;box-shadow:0 0 12px var(--a)}
+/* barre d'infos sans icônes : le nom au-dessus, la valeur en dessous */
+#stats>div>span:first-child{display:none}
+#stats>div{grid-template-columns:auto;justify-items:center;row-gap:2px}
+/* accueil : boutons sans icône */
+#home .pill span{display:none}
+/* écran de fin : de l'air entre les étoiles et le bouton Suivant */
+#winStars{margin-bottom:34px}
+.film{width:22px;height:22px;vertical-align:-5px;margin-left:8px}
+/* cadeaux */
+#giftS{z-index:7;background:rgba(2,3,18,.9);gap:26px}
+#confC{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#giftT{font-size:22px;font-weight:900;text-shadow:0 0 14px var(--a);min-height:28px;position:relative}
+#gifts{display:flex;gap:64px;flex-wrap:wrap;justify-content:center;align-items:flex-end;padding-top:120px;position:relative}
+.gift{position:relative;width:112px;display:flex;flex-direction:column;align-items:center;cursor:pointer;animation:wob .9s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes wob{0%,100%{transform:rotate(-6deg)}25%{transform:rotate(0) translateY(-10px)}50%{transform:rotate(6deg)}75%{transform:rotate(0) translateY(-4px)}}
+.gift .box{width:96px;height:82px;border-radius:0 0 12px 12px;background:linear-gradient(#ff5c8a,#c2185b);position:relative;box-shadow:0 10px 22px rgba(0,0,0,.55)}
+.gift .box::before,.gift .lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:18px;margin-left:-9px;background:linear-gradient(90deg,#ffe27a,#ffb300)}
+.gift .lid{width:112px;height:28px;border-radius:8px;background:linear-gradient(#ff8fb0,#e91e63);position:relative;z-index:1;transition:transform .55s cubic-bezier(.2,1.3,.4,1),opacity .55s}
+.gift .lid::after{content:"";position:absolute;left:50%;top:-20px;width:50px;height:24px;margin-left:-25px;box-sizing:border-box;border:8px solid #ffc21a;border-bottom:0;border-radius:26px 26px 0 0}
+.gift:nth-child(2) .box{background:linear-gradient(#5cb8ff,#1565c0)}.gift:nth-child(2) .lid{background:linear-gradient(#8fd0ff,#1e88e5)}
+.gift:nth-child(3) .box{background:linear-gradient(#7be08f,#2e7d32)}.gift:nth-child(3) .lid{background:linear-gradient(#a5efb2,#43a047)}
+.gift.open{animation:none;cursor:default}
+.gift.open .lid{transform:translate(-46px,-92px) rotate(-38deg);opacity:0}
+.gift .msg{position:absolute;bottom:100%;left:50%;width:158px;margin-left:-79px;padding-bottom:12px;text-align:center;font-weight:800;font-size:15px;line-height:1.25;color:#fff;text-shadow:0 2px 8px #000,0 0 14px rgba(255,200,40,.7);opacity:0;transform:translateY(90px) scale(.2);transition:transform .6s cubic-bezier(.2,1.4,.4,1) .12s,opacity .3s .12s;pointer-events:none}
+.gift.open .msg{opacity:1;transform:none}
+#giftOk{position:relative}
+.film{width:28px;height:20px;vertical-align:-4px}
+/* cadeau / coffre */
+#gifts{flex-direction:column;align-items:center;gap:0;padding-top:0}
+#giftMsgs{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;min-height:150px;width:min(350px,92vw);position:relative;z-index:2}
+#giftMsgs div{font-weight:900;font-size:30px;line-height:1.15;text-align:center;color:#fff;text-shadow:0 2px 8px #000,0 0 14px rgba(255,200,40,.75);opacity:0;transform:translateY(150px) scale(.15);transition:transform .65s cubic-bezier(.2,1.4,.4,1),opacity .3s}
+#giftMsgs.show div{opacity:1;transform:none}
+.prize{position:relative;width:min(250px,66vw);aspect-ratio:1;cursor:pointer;animation:wob 1s ease-in-out infinite;transform-origin:50% 85%}
+.prize img{width:100%;height:100%;display:block;position:relative;-webkit-mask-image:radial-gradient(circle,#000 56%,transparent 71%);mask-image:radial-gradient(circle,#000 56%,transparent 71%)}
+/* lueur dorée qui respire */
+.prize .glow{position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(circle,rgba(255,214,90,.55) 0,rgba(255,170,0,.28) 38%,transparent 66%);animation:breath 1.6s ease-in-out infinite}
+@keyframes breath{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
+/* petites étoiles qui apparaissent et disparaissent */
+.prize i{position:absolute;font-style:normal;color:#fff8c8;text-shadow:0 0 8px #ffc21a,0 0 16px #ff9d00;transform:translate(-50%,-50%) scale(0);animation:twk 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes twk{0%,100%{transform:translate(-50%,-50%) scale(0) rotate(0);opacity:0}50%{transform:translate(-50%,-50%) scale(1) rotate(45deg);opacity:1}}
+/* on touche : ça tremble, puis ça s'ouvre dans un éclair */
+.prize.shake{animation:shk .38s linear}
+@keyframes shk{0%,100%{transform:rotate(0)}15%{transform:rotate(-9deg) scale(1.05)}35%{transform:rotate(9deg) scale(1.08)}55%{transform:rotate(-8deg) scale(1.11)}75%{transform:rotate(8deg) scale(1.14)}}
+.prize.open{animation:none;cursor:default}
+.prize.open img{animation:burst .7s ease-out both}
+@keyframes burst{0%{transform:scale(1.14);filter:brightness(1)}25%{transform:scale(1.4);filter:brightness(3)}100%{transform:scale(.72);filter:brightness(.75);opacity:.55}}
+.prize.open .glow{animation:flashg .7s ease-out both}
+@keyframes flashg{0%{opacity:1;transform:scale(1)}30%{opacity:1;transform:scale(2.4)}100%{opacity:.35;transform:scale(1)}}
+/* cadeau / coffre qui s'ouvrent vraiment : couvercle soulevé, lumière, texte qui sort */
+#giftMsgs{min-height:185px;gap:0}
+.prize img.base,.prize img.lid{position:absolute;left:0;top:0}
+.prize img.lid{transition:transform .55s cubic-bezier(.2,1.25,.4,1);z-index:2}
+.prize.open img{animation:none}
+.gift1 img.lid{clip-path:polygon(0 0,100% 0,100% 51%,83% 51%,51% 57.5%,17% 48%,0 48%)}
+.gift1 img.base{clip-path:polygon(0 48%,17% 48%,51% 57.5%,83% 51%,100% 51%,100% 100%,0 100%)}
+.chest img.lid{clip-path:polygon(0 0,100% 0,100% 47.5%,89.5% 47.5%,74% 56%,51.5% 53.4%,50.5% 46.5%,29.5% 46.5%,28.5% 50.8%,12.5% 49%,0 49%)}
+.chest img.base{clip-path:polygon(0 49%,12.5% 49%,28.5% 50.8%,29.5% 46.5%,50.5% 46.5%,51.5% 53.4%,74% 56%,89.5% 47.5%,100% 47.5%,100% 100%,0 100%)}
+.gift1.open img.lid{transform:translate(-33%,-33%) rotate(-27deg)}
+.chest.open img.lid{transform:translate(-9%,-30%) rotate(-13deg)}
+.prize.open .glow{animation:breath 1.6s ease-in-out infinite}
+/* lumière qui sort de l'ouverture */
+.prize .light{position:absolute;left:50%;top:51%;width:62%;height:26%;transform:translate(-50%,-50%) scale(0);border-radius:50%;z-index:1;opacity:0;
+  background:radial-gradient(ellipse,#fff 0,#ffe98a 35%,rgba(255,180,0,.55) 60%,transparent 75%);transition:transform .4s ease-out,opacity .3s}
+.prize .beam{position:absolute;left:50%;bottom:48%;width:58%;height:105%;transform:translateX(-50%) scaleY(0);transform-origin:50% 100%;z-index:1;opacity:0;
+  background:linear-gradient(to top,rgba(255,236,150,.85),rgba(255,210,80,.35) 45%,transparent);clip-path:polygon(22% 100%,78% 100%,100% 0,0 0);transition:transform .5s ease-out,opacity .3s}
+.prize.open .light{transform:translate(-50%,-50%) scale(1);opacity:1}
+.prize.open .beam{transform:translateX(-50%) scaleY(1);opacity:1}
+/* le texte part de l'ouverture et monte au-dessus */
+.pmsg{position:absolute;left:50%;top:50%;width:min(350px,92vw);transform:translate(-50%,-50%) scale(.1);opacity:0;z-index:4;pointer-events:none;
+  font-weight:900;font-size:30px;line-height:1.15;text-align:center;color:#fff;text-shadow:0 2px 8px #000,0 0 16px rgba(255,200,40,.85)}
+.pmsg.in{animation:mIn .7s cubic-bezier(.2,1.25,.4,1) both}
+@keyframes mIn{0%{transform:translate(-50%,-50%) scale(.1);opacity:0}25%{opacity:1}100%{transform:translate(-50%,calc(-50% - 240px)) scale(1);opacity:1}}
+.pmsg.out{animation:mOut .38s ease-in both}
+@keyframes mOut{0%{transform:translate(-50%,calc(-50% - 240px)) scale(1);opacity:1}100%{transform:translate(-50%,calc(-50% - 300px)) scale(.85);opacity:0}}
+/* cadeau / coffre : image fermée, puis image ouverte */
+.prize img.closed{position:absolute;left:0;top:0;transition:opacity .22s,transform .22s;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(closest-side,#000 82%,transparent 100%)}
+.prize .opened{position:absolute;inset:-4%;background:url(img/ouverts.webp) 0 0/200% 100% no-repeat;opacity:0;transform:scale(.8);
+  -webkit-mask-image:radial-gradient(closest-side,#000 84%,transparent 100%);mask-image:radial-gradient(closest-side,#000 84%,transparent 100%)}
+.prize.chest .opened{background-position:100% 0}
+.prize.open img.closed{opacity:0;transform:scale(1.18);animation:none}
+.prize.open .opened{animation:openPop .6s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes openPop{0%{opacity:0;transform:scale(.8);filter:brightness(3)}40%{opacity:1;transform:scale(1.13);filter:brightness(1.9)}100%{opacity:1;transform:scale(1);filter:none}}
+.pmsg{top:54%}
+@keyframes mIn{0%{transform:translate(-50%,-50%) scale(.1);opacity:0}25%{opacity:1}100%{transform:translate(-50%,calc(-50% - 268px)) scale(1);opacity:1}}
+@keyframes mOut{0%{transform:translate(-50%,calc(-50% - 268px)) scale(1);opacity:1}100%{transform:translate(-50%,calc(-50% - 325px)) scale(.85);opacity:0}}
+#giftMsgs{min-height:200px}
+/* texte des récompenses : un peu plus petit, en or */
+.pmsg{font-size:25px;color:#ffd23d;background:linear-gradient(#fff3a8,#ffc21a 55%,#ff9d00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.9)) drop-shadow(0 0 10px rgba(255,170,0,.55))}
+/* récompense plus haute, et plus d'air avant le bouton Continuer */
+.prize{margin-bottom:44px}
+/* icône pellicule plus haute, avec le symbole lecture */
+.film{width:34px;height:30px;vertical-align:-9px;margin-left:10px}
+/* niveaux : pages qui glissent, les voisines dépassent sur les bords */
+/* mise en page en grille (une colonne = une page de toute la largeur) : plus fiable que flex selon les navigateurs,
+   où les pages pouvaient se rétrécir à la taille de leur contenu */
+.pages{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:100%;column-gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;max-width:520px;padding:6px 8% 10px;flex:none;scrollbar-width:none}
+.pages::-webkit-scrollbar{display:none}
+.pages .path{width:100%;min-width:0;max-width:none;padding:6px;scroll-snap-align:center}
+.pages .path svg{left:6px;top:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
+.pages .path button b{font-size:17px;border-width:1.5px}
+.pages .path small{font-size:7.5px;letter-spacing:0;margin-top:1px}
+.pages .path .crown::after{font-size:10px}
+/* écran des modes : grille de cartes */
+#modesL{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%;max-width:520px}
+#modesL button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 8px 12px;border-radius:18px;background:var(--glass);border:1.5px solid var(--line);font-size:17px;font-weight:800}
+#modesL canvas{width:62px;height:62px;opacity:.9}
+#modesL small{font-size:12px;font-weight:400;color:#b9c4ff}
+#modesL .bar{width:76%;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+#modesL .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--a))}
+#modesL .on{border-color:#fff;box-shadow:0 0 14px var(--a)}
+#modesL .lock{opacity:.5}
+#totals2{padding:10px 22px;font-weight:800;font-size:16px;border-radius:999px}
+#levels #shapes{display:none}
+/* menu pause : boutons sans icône */
+#pause .pill span{display:none}
+/* accueil : reprendre en un tap + profil du joueur */
+#hCont{flex-direction:column;gap:2px}
+#hCont small{font-size:13px;font-weight:600;opacity:.9}
+#hProf{width:min(290px,82vw);padding:10px 16px;display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}
+#hProf .l{display:flex;justify-content:space-between;align-items:center}
+#hProf .xp{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
+#hProf .xp i{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--a));box-shadow:0 0 8px var(--a)}
+#hProf small{font-weight:400;color:#b9c4ff;font-size:12px}
+/* page « Niveaux » : tous les modes et toutes les tailles sur une seule page */
+#modesL.all{display:flex;flex-direction:column;gap:12px}
+.mode{overflow:hidden;padding:0}
+#modesL .mode h3{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:17px;background:linear-gradient(90deg,color-mix(in srgb,var(--mc) 70%,#12084a),transparent)}
+#modesL .mode h3 canvas{width:30px;height:30px}
+#modesL .mode h3 span{flex:1}
+#modesL .mode h3 small{font-size:12px;font-weight:400;color:#dfe4ff}
+#modesL .cat{align-self:stretch;margin:14px 4px 2px;font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#9aa3b8}
+#modesL .cat:first-child{margin-top:0}
+#modesL .mode .row{display:flex;flex-direction:row;border-radius:0;background:none;border-left:0;border-right:0;border-bottom:0;align-items:center;gap:10px;width:100%;padding:9px 14px;font-size:15px;font-weight:700;border-top:1px solid rgba(255,255,255,.08);text-align:left}
+#modesL .mode .row:active{background:rgba(255,255,255,.08)}
+#modesL .mode .row .nm{flex:1;color:var(--mc2)}
+#modesL .mode .row .bar{width:70px;height:5px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+#modesL .mode .row .bar i{display:block;height:100%;background:var(--mc2)}
+#modesL .mode .row .ct{width:52px;text-align:right;font-size:13px;color:#dfe4ff}
+#modesL .mode .row .ic{width:18px;text-align:center;font-size:13px}
+#modesL .mode .row.cur{background:rgba(255,255,255,.07)}
+.mode.lock{opacity:.5}
+/* logo « Flow by Teloumy » : sobre, sans néon */
+.brand{display:flex;flex-direction:column;align-items:center;line-height:1}
+.brand .name{font-family:"Segoe UI",system-ui,sans-serif;font-weight:300;font-size:64px;letter-spacing:6px;color:#fff;padding-left:6px}
+.brand .name::after{content:"";display:block;height:3px;margin:10px auto 0;width:70%;border-radius:2px;
+  background:linear-gradient(90deg,#ff3b3b 0 20%,#ffb020 20% 40%,#38c172 40% 60%,#3b82f6 60% 80%,#a855f7 80%)}
+.brand .by{margin-top:10px;font-size:14px;letter-spacing:4px;text-transform:uppercase;color:#9aa3b8}
+/* thème sobre : fond uni sans image, sans halo, cadres discrets */
+body.plain #bg{background:linear-gradient(#171a22,#0b0d12)}
+body.plain #bg::before,body.plain #bgHome{display:none}
+body.plain{--glow:transparent;--line:rgba(255,255,255,.13);--glass:rgba(255,255,255,.045)}
+body.plain #home .tag{text-shadow:none;color:#aab2c5}
+body.plain .pill.main{background:#2b6cf0;box-shadow:none}
+body.plain .pill.go{background:#22a55a;box-shadow:none;text-shadow:none}
+body.plain .rb{background:#1d212c;box-shadow:none}
+body.plain .top h2{text-shadow:none}
+body.plain .tabs button.on{background:#2b6cf0;box-shadow:none;border-color:transparent}
+body.plain canvas{filter:none}
+/* boutique : offre mise en avant */
+.card.best{border-color:#ffd23d;box-shadow:0 0 16px rgba(255,200,40,.55)}
+.card.best .tx b::after{content:" · meilleure offre";color:#ffd23d;font-size:12px}
+</style>
+</head>
+<body>
+<div id="bg"><div id="bgHome"></div><div id="stars"></div></div>
+
+<div id="app">
+  <header>
+    <button class="rb" id="btnBack" title="Retour au choix des niveaux">←</button>
+    <div id="lvlName"></div>
+    <button class="rb" id="btnSettings" title="Paramètres">⚙</button>
+  </header>
+  <div id="stats">
+    <div><span id="iFlows">💎</span><span id="lFlows">Cristaux</span><b id="sFlows">0/0</b></div>
+    <div><span>◎</span><span>Coups</span><b id="sMoves">0</b></div>
+    <div><span>⭐</span><span>Rempli</span><b id="sFill">0%</b></div>
+    <div id="crown" title="Couronne : finir sans indice et sans rien annuler">👑</div>
+  </div>
+  <div id="tuto"></div>
+  <div id="recipe" class="panel"></div>
+  <div id="wrap"><canvas id="cv"></canvas></div>
+  <footer>
+    <button class="rb" id="btnPrev" title="Niveau précédent">◀</button>
+    <button class="rb" id="btnUndo" title="Annuler le dernier geste">↶</button>
+    <button class="rb" id="btnReset" title="Recommencer">⟳</button>
+    <button class="rb" id="btnHint" title="Indice">💡<span id="nHint">3</span></button>
+    <button class="rb" id="btnNext" title="Niveau suivant">▶</button>
+  </footer>
+</div>
+
+<div id="toast"></div>
+
+<div class="screen" id="home">
+  <div class="brand"><div class="name">Flow</div><div class="by">by Teloumy</div></div>
+  <div class="tag">Reliez les couleurs,<br>remplissez la grille.</div>
+  <div class="panel" id="hProf"></div>
+  <button class="pill main" id="hCont"></button>
+  <button class="pill main" id="hPlay"><span>▶</span>Jouer</button>
+  <button class="pill" id="hDefis"><span>📊</span>Défis</button>
+  <!-- boutons ronds dans les coins du bas : paramètres à gauche, boutique à droite -->
+  <button class="rb corner" id="hSettings" title="Paramètres" aria-label="Paramètres">⚙</button>
+  <button class="rb corner" id="hShop" title="Boutique" aria-label="Boutique">🛒</button>
+  <div id="gems"><i style="left:-14px;width:70px;height:120px"></i><i style="left:44px;width:44px;height:74px"></i><i style="right:-10px;width:78px;height:140px"></i><i style="right:58px;width:46px;height:84px"></i><i style="right:104px;width:30px;height:48px"></i></div>
+</div>
+
+<div class="screen" id="modes">
+  <div class="top"><button class="rb" data-back>←</button><h2>Niveaux</h2></div>
+  <div id="modesL" class="all"></div>
+  <div class="panel" id="totals2"></div>
+</div>
+
+<div class="screen" id="levels">
+  <div class="top"><button class="rb" data-back>←</button><h2>Sélection des niveaux</h2></div>
+  <div class="worlds" id="shapes"></div>
+  <div class="tabs" id="sizes"></div>
+  <div class="pages" id="grid"></div>
+  <div class="panel" id="totals"></div>
+</div>
+
+<div class="screen" id="shop">
+  <div class="top"><button class="rb" data-back>←</button><h2>Boutique</h2></div>
+  <div class="col" id="shopL"></div>
+  <div class="note">La boutique est en préparation : les achats seront activés dans la version Google Play. Rien n'est payant pour l'instant.</div>
+</div>
+
+<div class="screen" id="themesS">
+  <div class="top"><button class="rb" data-back>←</button><h2>Thèmes</h2></div>
+  <div id="tiles"></div>
+  <div class="col" id="cbL"></div>
+</div>
+
+<div class="screen" id="defis">
+  <div class="top"><button class="rb" data-back>←</button><h2>Défis</h2></div>
+  <div class="col" id="defisL"></div>
+</div>
+
+<div class="screen" id="settings">
+  <div class="top"><button class="rb" data-back>←</button><h2>Paramètres</h2></div>
+  <div class="col" id="setL"></div>
+</div>
+
+<div class="overlay" id="pause">
+  <h2>Pause</h2>
+  <button class="pill main" id="pResume"><span>▶</span>Reprendre</button>
+  <button class="pill" id="pLevels"><span>▦</span>Niveaux</button>
+  <button class="pill" id="pHome"><span>⌂</span>Accueil</button>
+</div>
+
+<div class="overlay" id="giftS">
+  <canvas id="confC"></canvas>
+  <div id="giftT"></div>
+  <div id="gifts"></div>
+  <button class="pill go" id="giftOk">Continuer</button>
+</div>
+
+<div class="overlay" id="adS">
+  <b>Publicité</b>
+  <div class="n" id="adN">3</div>
+  <div class="note">Version de démonstration : la vraie publicité sera branchée dans l'appli Google Play.</div>
+</div>
+
+<div class="overlay" id="win">
+  <div class="star" id="winIcon">⭐</div>
+  <div id="winTitle">Niveau terminé !</div>
+  <div id="winStars"></div>
+  <div class="panel" id="winText"></div>
+  <button class="pill go" id="btnWinA"></button>
+  <button class="pill" id="btnAd"></button>
+  <button class="pill" id="btnShare">Partager</button>
+  <button class="pill" id="btnWinB"></button>
+</div>
+
+<script>
+"use strict";
+// ---------- Réglages ----------
+// 30 couleurs de laser, réparties sur tout le cercle des couleurs. Chaque niveau en pioche quelques-unes, bien espacées.
+const hsl=(h,S,L)=>{const a=S*Math.min(L,1-L),f=n=>{const k=(n+h/30)%12,v=L-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(v*255).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)};
+const PALETTE=[
+  ...Array.from({length:16},(_,i)=>{const h=i*22.5;return hsl(h,1,h>=40&&h<=190?.5:h>=220&&h<=280?.64:.57)}),   // 16 couleurs vives
+  ...Array.from({length:8},(_,i)=>hsl(i*45+12,1,.76)),                                                          // 8 couleurs claires
+  ...Array.from({length:6},(_,i)=>hsl(i*60+30,.95,.36)),                                                        // 6 couleurs profondes
+];
+const OLD_MAXK=14;   // ancienne limite, gardée pour Fusion / Défusion / Relais (leurs niveaux ne changent pas)
+const MAXK=18;               // nombre maximum de lasers sur un plateau
+let COLORS=PALETTE.slice(0,MAXK);
+// Vision des couleurs : on calcule à quel point deux couleurs se ressemblent (espace Lab),
+// soit pour une vue normale, soit telle que la voit une personne daltonienne (matrices de Machado 2009).
+const CBM={
+  protan:[.152286,1.052583,-.204868,.114503,.786281,.099216,-.003882,-.048116,1.051998],
+  deutan:[.367322,.860646,-.227968,.280085,.672501,.047413,-.011820,.042940,.968881],
+  tritan:[1.255528,-.076749,-.178779,-.078411,.930809,.147602,.004733,.691367,.303900],
+};
+const labCache={};
+function labOf(hex,mode){
+  const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},cl=v=>Math.max(0,Math.min(1,v));
+  const v=parseInt(hex.slice(1),16);let r=lin(v>>16),g=lin(v>>8&255),b=lin(v&255);
+  const m=CBM[mode];
+  if(m)[r,g,b]=[cl(m[0]*r+m[1]*g+m[2]*b),cl(m[3]*r+m[4]*g+m[5]*b),cl(m[6]*r+m[7]*g+m[8]*b)];
+  if(mode==='achro'){const y=.2126*r+.7152*g+.0722*b;r=g=b=y}
+  const fx=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+  const X=fx((.4124*r+.3576*g+.1805*b)/.9505),Y=fx(.2126*r+.7152*g+.0722*b),Z=fx((.0193*r+.1192*g+.9505*b)/1.089);
+  return[116*Y-16,500*(X-Y),200*(Y-Z)];
+}
+// Choix des couleurs d'un niveau : on part d'une couleur au hasard, puis on ajoute à chaque fois
+// la couleur la PLUS différente de toutes celles déjà prises.
+function pickColors(k,seed,fixed){
+  const mode=save.cb||'none',r=rng(seed*31+7);fixed=fixed||[];
+  const L=labCache[mode]||(labCache[mode]=PALETTE.map(h=>labOf(h,mode)));
+  const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  const got=fixed.map(h=>labOf(h,mode)),out=fixed.slice(),used=new Set();
+  if(!out.length&&k>0){const i=(r()*16)|0;used.add(i);got.push(L[i]);out.push(PALETTE[i])}
+  while(out.length<k){
+    let best=-1,bd=-1;
+    for(let i=0;i<PALETTE.length;i++){if(used.has(i))continue;let m=1e9;for(const g of got)m=Math.min(m,d(L[i],g));m+=r()*2;if(m>bd){bd=m;best=i}}
+    used.add(best);got.push(L[best]);out.push(PALETTE[best]);
+  }
+  return out;
+}
+// Mélanges de couleurs des modes Fusion et Défusion (comme en peinture)
+const MIX=[
+  {a:['#ff2a2a','Rouge'],b:['#ffe600','Jaune'],c:['#ff8a00','Orange']},
+  {a:['#ffe600','Jaune'],b:['#2a6bff','Bleu'],c:['#19d44b','Vert']},
+  {a:['#ff2a2a','Rouge'],b:['#2a6bff','Bleu'],c:['#a63cff','Violet']},
+  {a:['#ff2a2a','Rouge'],b:['#ffffff','Blanc'],c:['#ff8fc0','Rose']},
+  {a:['#2a6bff','Bleu'],b:['#ffffff','Blanc'],c:['#7fd4ff','Bleu ciel']},
+];
+const MIX2=[[0,4],[1,3],[4,0],[3,1]];   // paires de mélanges sans couleur commune (plateaux à 2 prismes)
+const PER_PACK=30;
+const START_HINTS=3;          // indices offerts au départ
+const HINT_EVERY=5;           // +1 indice tous les 5 niveaux réussis pour la première fois
+const CHRONO_SECONDS=120;
+// Étoiles nécessaires pour débloquer chaque forme
+const UNLOCK={'Murs':0,'Relais':0,'Fusion':0,'Défusion':0,'Carré':0,'Rectangle':12,'Rond':30,'Sablier':55,'Anneau':85,'Croix':120};
+const $=s=>document.querySelector(s);
+
+// ---------- Formes de puzzle ----------
+// Chaque forme dit, pour une case (x,y), si elle fait partie du plateau.
+const rond=(x,y,W)=>{const c=(W-1)/2;return(x-c)**2+(y-c)**2<=(W/2)**2};
+const anneau=(x,y,W,H)=>{const h=W%2?3:2,a=(W-h)/2;return!(x>=a&&x<a+h&&y>=a&&y<a+h)};
+const croix=(x,y,W,H)=>{const a=Math.floor(W/3);return(x>=a&&x<W-a)||(y>=a&&y<H-a)};
+const sablier=(x,y,W,H)=>{const mid=(H-1)/2,t=Math.abs(y-mid)/mid,cols=1+Math.round((W-1)*t/2)*2;return Math.abs(x-(W-1)/2)<=(cols-1)/2};
+const P=(id,shape,label,W,H,fn)=>({id,shape,label,W,H,fn});
+const PACKS=[
+  P('5','Carré','5×5',5,5),P('6','Carré','6×6',6,6),P('7','Carré','7×7',7,7),P('8','Carré','8×8',8,8),P('9','Carré','9×9',9,9),
+  P('r57','Rectangle','5×7',5,7),P('r68','Rectangle','6×8',6,8),P('r69','Rectangle','6×9',6,9),P('r79','Rectangle','7×9',7,9),P('r810','Rectangle','8×10',8,10),
+  P('o6','Rond','Mini',6,6,rond),P('o7','Rond','Petit',7,7,rond),P('o8','Rond','Moyen',8,8,rond),P('o9','Rond','Grand',9,9,rond),P('o10','Rond','Géant',10,10,rond),
+  P('s57','Sablier','Petit',5,7,sablier),P('s59','Sablier','Haut',5,9,sablier),P('s79','Sablier','Moyen',7,9,sablier),P('s711','Sablier','Grand',7,11,sablier),P('s911','Sablier','Géant',9,11,sablier),
+  P('a6','Anneau','Mini',6,6,anneau),P('a7','Anneau','Petit',7,7,anneau),P('a8','Anneau','Moyen',8,8,anneau),P('a9','Anneau','Grand',9,9,anneau),P('a10','Anneau','Géant',10,10,anneau),
+  P('x6','Croix','Mini',6,6,croix),P('x7','Croix','Petite',7,7,croix),P('x8','Croix','Moyenne',8,8,croix),P('x9','Croix','Grande',9,9,croix),P('x10','Croix','Géante',10,10,croix),
+];
+for(const[v,sh,id]of[['walls','Murs','mu'],['relay','Relais','re'],['fusion','Fusion','fu'],['split','Défusion','de']])for(const n of[5,6,7,8,9])PACKS.push({...P(id+n,sh,n+'×'+n,n,n),variant:v});
+
+// ---------- Grand catalogue (phase 1) : 22 packs de 150 niveaux avec les règles actuelles ----------
+// Chaque pack = une forme en 5 tailles (ou 5 paliers de difficulté) × 30 niveaux.
+// dif:[a,b] = difficulté du niveau 1 et du niveau 30 de la taille (0 = facile, 1 = difficile, au-delà = extrême).
+// salt = les niveaux de ces packs ont leur propre graine (sinon deux packs de même taille auraient les mêmes niveaux).
+const losange=(x,y,W,H)=>{const c=(W-1)/2,m=(H-1)/2;return Math.abs(x-c)/(c+.5)+Math.abs(y-m)/(m+.5)<=1.001};
+const pyramide=(x,y,W,H)=>Math.abs(x-(W-1)/2)<=(y+1)*W/(2*H)-.01;
+const coeur=(x,y,W,H)=>{const X=((x+.5)/W-.5)*2.5,Y=(.62-(y+.5)/H)*2.6;return(X*X+Y*Y-1)**3-X*X*Y**3<=.02};
+const cadre=(x,y,W,H)=>{const t=W<=7?2:3;return x<t||x>=W-t||y<t||y>=H-t};
+const piliers=(x,y)=>!(x%3===1&&y%3===1);
+const huit=(x,y,W,H)=>{   // deux anneaux carrés l'un au-dessus de l'autre, qui partagent une rangée
+  const yy=y<W?y:y-(W-1),h=W>=7?3:2,a=Math.floor((W-h)/2),b=Math.floor((W-h)/2);
+  return!(x>=a&&x<a+h&&yy>=b&&yy<b+h)};
+// Contours tirés au hasard (un contour différent par niveau, toujours le même pour un niveau donné)
+function blobMask(W,H,seed,frac){   // « Nuage » : une tache qui pousse depuis le centre
+  const r=rng(seed*7+1),m=new Uint8Array(W*H),want=Math.round(W*H*frac),fr=[];
+  const add=i=>{m[i]=1;const x=i%W,y=(i/W)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<W&&Y<H&&!m[Y*W+X])fr.push(Y*W+X)}};
+  add(((H/2)|0)*W+((W/2)|0));let n=1;
+  while(n<want&&fr.length){const k=(r()*fr.length)|0,i=fr[k];fr.splice(k,1);if(m[i])continue;add(i);n++}
+  return m;
+}
+function connected(W,H,m){
+  let s=-1,tot=0;for(let i=0;i<W*H;i++)if(m[i]){tot++;if(s<0)s=i}
+  const seen=new Uint8Array(W*H),st=[s];seen[s]=1;let c=1;
+  while(st.length){const i=st.pop(),x=i%W;for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(j>=0&&j<W*H&&m[j]&&!seen[j]){seen[j]=1;c++;st.push(j)}}
+  return c===tot;
+}
+function holesMask(W,H,seed,frac){   // « Trous » : une grille pleine avec des cases retirées çà et là
+  const r=rng(seed*11+3),m=new Uint8Array(W*H).fill(1),want=Math.round(W*H*frac);let n=0;
+  for(let t=0;t<W*H*4&&n<want;t++){const i=(r()*W*H)|0;if(!m[i])continue;m[i]=0;if(connected(W,H,m))n++;else m[i]=1}
+  return m;
+}
+// ---------- Phase 3 : lettres et hexagones ----------
+// Lettres dessinées par des traits dans une boîte de 4 × 6 (x vers la droite, y vers le bas)
+const O_=[[1,0],[3,0],[4,1],[4,5],[3,6],[1,6],[0,5],[0,1],[1,0]],P_=[[0,6],[0,0],[3,0],[4,1],[4,2],[3,3],[0,3]];
+const GLYPHS={
+  A:[[[0,6],[0,1.5],[1.5,0],[2.5,0],[4,1.5],[4,6]],[[0,3.4],[4,3.4]]],
+  B:[[[0,0],[0,6],[3,6],[4,5],[4,4],[3,3],[0,3]],[[0,0],[3,0],[4,1],[4,2],[3,3]]],
+  C:[[[4,0],[1,0],[0,1],[0,5],[1,6],[4,6]]],
+  D:[[[0,0],[0,6],[2.5,6],[4,4.5],[4,1.5],[2.5,0],[0,0]]],
+  E:[[[4,0],[0,0],[0,6],[4,6]],[[0,3],[3,3]]],
+  F:[[[4,0],[0,0],[0,6]],[[0,3],[3,3]]],
+  G:[[[4,0],[1,0],[0,1],[0,5],[1,6],[4,6],[4,3],[2,3]]],
+  H:[[[0,0],[0,6]],[[4,0],[4,6]],[[0,3],[4,3]]],
+  I:[[[0,0],[4,0]],[[2,0],[2,6]],[[0,6],[4,6]]],
+  J:[[[0,0],[4,0]],[[3,0],[3,5],[2,6],[0,6],[0,4.5]]],
+  K:[[[0,0],[0,6]],[[4,0],[0,3.5]],[[1.4,2.4],[4,6]]],
+  L:[[[0,0],[0,6],[4,6]]],
+  M:[[[0,6],[0,0],[2,3],[4,0],[4,6]]],
+  N:[[[0,6],[0,0],[4,6],[4,0]]],
+  O:[O_],
+  P:[P_],
+  Q:[O_,[[2.4,4.2],[4,6]]],
+  R:[P_,[[2,3],[4,6]]],
+  S:[[[4,0],[1,0],[0,1],[0,2],[1,3],[3,3],[4,4],[4,5],[3,6],[0,6]]],
+  T:[[[0,0],[4,0]],[[2,0],[2,6]]],
+  U:[[[0,0],[0,5],[1,6],[3,6],[4,5],[4,0]]],
+  V:[[[0,0],[0,3],[2,6],[4,3],[4,0]]],
+  W:[[[0,0],[0,6],[2,3],[4,6],[4,0]]],
+  X:[[[0,0],[4,6]],[[4,0],[0,6]]],
+  Y:[[[0,0],[2,3],[4,0]],[[2,3],[2,6]]],
+  Z:[[[0,0],[4,0],[0,6],[4,6]]],
+  2:[[[0,1],[1,0],[3,0],[4,1],[4,2],[0,6],[4,6]]],
+  3:[[[0,0],[3,0],[4,1],[4,2],[3,3],[4,4],[4,5],[3,6],[0,6]],[[1.5,3],[3,3]]],
+  4:[[[3,6],[3,0],[0,4],[4,4]]],
+  8:[[[1,0],[3,0],[4,1],[4,2],[3,3],[1,3],[0,2],[0,1],[1,0]],[[1,3],[3,3],[4,4],[4,5],[3,6],[1,6],[0,5],[0,4],[1,3]]],
+};
+const GLYPH_ORDER='ABCDEFGHIJKLMNOPQRSTUVWXYZ2348';   // 30 niveaux par taille : 26 lettres puis 4 chiffres
+// une case fait partie de la lettre si son centre est à moins de t/2 d'un trait (traits d'environ t cases de large)
+function letterMask(W,H,ch,t){
+  for(let tt=t;;tt+=.25){
+    const h=tt/2,m=new Uint8Array(W*H),map=([bx,by])=>[h+bx/4*(W-2*h),h+by/6*(H-2*h)];
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const px=x+.5,py=y+.5;
+      for(const pl of GLYPHS[ch])for(let k=1;k<pl.length;k++){const[a,b]=map(pl[k-1]),[c,d]=map(pl[k]),dx=c-a,dy=d-b,L=dx*dx+dy*dy,
+        u=L?Math.max(0,Math.min(1,((px-a)*dx+(py-b)*dy)/L)):0,ex=a+u*dx-px,ey=b+u*dy-py;if(ex*ex+ey*ey<=h*h+.02)m[y*W+x]=1}}
+    if(connected(W,H,m)||tt>t+1.5)return m;
+  }
+}
+// Grille hexagonale : les rangées impaires sont décalées d'une demi-case vers la droite. En plus des 4 voisines
+// du carré, chaque case a 2 voisines en diagonale (vers la gauche sur une rangée paire, vers la droite sur une impaire).
+const HR=1/Math.sqrt(3);
+const hexDiag=(W,a,b)=>{const ay=(a/W)|0,by=(b/W)|0;return Math.abs(ay-by)===1&&b%W-a%W===(ay&1?1:-1)};
+function hexLinks(W,H,mask){const L=new Map();
+  for(let i=0;i<W*H;i++){if(!mask[i])continue;const x=i%W,y=(i/W)|0,X=x+(y&1?1:-1);if(X<0||X>=W)continue;
+    for(const Y of[y-1,y+1])if(Y>=0&&Y<H&&mask[Y*W+X])(L.get(i)||L.set(i,[]).get(i)).push(Y*W+X)}
+  return L}
+// « Ruche » : un grand hexagone de rayon R (plateau de 2R+1 cases de côté)
+const ruche=(x,y,W)=>{const R=(W-1)/2,q=x-(y-(y&1))/2,cq=R-(R-(R&1))/2,dq=q-cq,dr=y-R;return(Math.abs(dq)+Math.abs(dr)+Math.abs(dq+dr))/2<=R};
+// ---------- Phase 4 : cubes 3D ----------
+// On voit 3 faces d'un cube de n × n × n cases : le dessus, la face gauche et la face droite (vue isométrique).
+// Dans le jeu, le cube est rangé comme une grille de n colonnes × 3n rangées (face 0 = dessus, 1 = gauche, 2 = droite).
+// Deux cases sont voisines si elles se touchent sur le cube, y compris de part et d'autre d'une arête.
+const CUBES={};
+function buildCube(n){
+  if(CUBES[n])return CUBES[n];
+  const N=3*n*n,nn=n*n,face=i=>Math.floor(i/nn);
+  const P=(f,u,v)=>f===0?[u,v,n]:f===1?[u,n,n-v]:[n,n-u,n-v];          // (colonne u, rangée v) d'une face -> point 3D
+  const pr=([x,y,z])=>[(x-y)*.8660254,(x+y)*.5-z];                       // projection isométrique
+  const c3=[],raw=[];
+  for(let i=0;i<N;i++){const f=face(i),r=((i/n)|0)-f*n,c=i%n;c3.push(P(f,c+.5,r+.5));raw.push([P(f,c,r),P(f,c+1,r),P(f,c+1,r+1),P(f,c,r+1)].map(pr))}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of raw)for(const[x,y]of q){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  const m=.2,nm=([x,y])=>[x-x0+m,y-y0+m],P2=p=>nm(pr(p));
+  const links=new Map(),cut=new Set();links.cut=cut;
+  const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
+  for(let a=0;a<N;a++)for(let b=a+1;b<N;b++){
+    const d=d2(c3[a],c3[b]),nb3=face(a)===face(b)?Math.abs(d-1)<1e-6:Math.abs(d-.5)<1e-6;
+    const sq=b-a===n||(b-a===1&&((a/n)|0)===((b/n)|0));
+    if(nb3&&!sq){(links.get(a)||links.set(a,[]).get(a)).push(b);(links.get(b)||links.set(b,[]).get(b)).push(a)}
+    if(sq&&!nb3)cut.add(a*1000+b);
+  }
+  return CUBES[n]={n,face,links,cut,ctr:c3.map(P2),quads:raw.map(q=>q.map(nm)),w:x1-x0+2*m,h:y1-y0+2*m,
+    faces:[0,1,2].map(f=>[P(f,0,0),P(f,n,0),P(f,n,n),P(f,0,n)].map(P2)),
+    // milieu de l'arête commune à deux cases de faces différentes (les faces visibles sont toutes à la coordonnée n)
+    mid:(a,b)=>P2(c3[a].map((v,k)=>Math.max(v,c3[b][k])))};
+}
+const Q=(id,shape,label,W,H,ex)=>({...P(id,shape,label,W,H),salt:true,...ex});
+const LV=['Facile','Moyen','Difficile','Expert','Maître'],LVD=[[0,.35],[.2,.55],[.4,.75],[.6,.95],[.8,1.15]];
+const sq=(id,sh,ns,ex)=>ns.map(n=>Q(id+n,sh,n+'×'+n,n,n,ex));
+const rc=(id,sh,ds,ex)=>ds.map(([w,h])=>Q(id+w+'x'+h,sh,w+'×'+h,w,h,ex));
+const NEW_PACKS=[
+  // Séries : une seule taille par pack, 5 paliers de difficulté
+  ...[6,7,8,9,10].flatMap(n=>LV.map((lv,k)=>Q('se'+n+'-'+k,'Série '+n+'×'+n,lv,n,n,{dif:LVD[k]}))),
+  // Classiques
+  ...sq('as','Ascension',[6,8,10,12,14]),
+  ...rc('to','Tour',[[4,8],[5,10],[5,12],[6,12],[7,14]]),
+  // Formes
+  ...[7,9,11,13,15].map(n=>Q('lo'+n,'Losange',n+'×'+n,n,n,{fn:losange,dif:[0,.4]})),   // bords en escalier : impossible avec trop peu de couleurs
+  ...[[7,5],[9,6],[11,7],[13,8],[15,9]].map(([w,h])=>Q('py'+w,'Pyramide',w+'×'+h,w,h,{fn:pyramide})),
+  ...[8,9,10,11,12].map(n=>Q('co'+n,'Cœur',n+'×'+n,n,n,{fn:coeur})),
+  ...[[7,7],[8,9],[9,10],[10,11],[11,13]].map(([w,h])=>Q('ca'+w,'Cadre',w+'×'+h,w,h,{fn:cadre})),
+  ...[5,6,7,8,9].map(n=>Q('hu'+n,'Huit',n+'×'+(2*n-1),n,2*n-1,{fn:huit})),
+  ...[7,8,10,11,13].map(n=>Q('pi'+n,'Piliers',n+'×'+n,n,n,{fn:piliers})),
+  // Contours libres
+  ...[6,7,8,9,10].map(n=>Q('nu'+n,'Nuage',n+'×'+(n+1),n,n+1,{maskGen:(W,H,s)=>blobMask(W,H,s,.74)})),
+  ...[6,7,8,9,10].map(n=>Q('tr'+n,'Trous',n+'×'+n,n,n,{maskGen:(W,H,s)=>holesMask(W,H,s,.12)})),
+  // Murs
+  ...[7,8,9,10,11].map(n=>Q('mr'+n,'Murs ronds',n+'×'+n,n,n,{fn:rond,variant:'walls'})),
+  ...sq('mx','Murs XL',[10,11,12,13,14],{variant:'walls'}),
+  // Grands plateaux
+  ...sq('ge','Géant',[11,12,13,14,15]),
+  ...rc('gr','Géant rectangle',[[10,13],[11,14],[12,15],[13,16],[15,18]]),
+  // Extrême : peu de couleurs, de très longs fils
+  ...sq('ex','Extrême',[8,9,10,11,12],{dif:[.9,1.3]}),
+  ...rc('er','Extrême rectangle',[[8,10],[9,11],[10,12],[11,14],[12,15]],{dif:[.9,1.3]}),
+  // Phase 2 : nouvelles règles
+  ...sq('po','Ponts',[6,7,8,9,10],{variant:'bridges'}),
+  ...rc('pr','Ponts XL',[[8,10],[9,11],[10,12],[11,13],[12,14]],{variant:'bridges'}),
+  ...sq('pa','Passages',[6,7,8,9,10],{variant:'warps'}),
+  ...rc('px','Passages XL',[[8,10],[9,11],[10,12],[11,13],[12,14]],{variant:'warps'}),
+  // Phase 3 : hexagones et lettres
+  ...rc('hx','Hexa',[[6,7],[7,8],[8,9],[9,10],[10,11]],{hex:true}),
+  ...rc('hl','Hexa XL',[[10,12],[11,13],[12,14],[13,15],[14,16]],{hex:true}),
+  ...[3,4,5,6,7].map((r,k)=>Q('ru'+r,'Ruche',['Mini','Petite','Moyenne','Grande','Géante'][k],2*r+1,2*r+1,{hex:true,fn:ruche})),
+  ...[[7,10,2],[8,11,2],[9,13,2.2],[10,14,2.4],[11,16,2.6]].map(([w,h,t],k)=>Q('ab'+w,'Alphabet',LV[k],w,h,
+    {maskGen:(W,H,s,l)=>letterMask(W,H,GLYPH_ORDER[l%GLYPH_ORDER.length],t)})),
+  // Phase 4 : cubes 3D (3 faces visibles)
+  ...[3,4,5,6,7].map(n=>Q('cu'+n,'Cube',n+'×'+n+'×'+n,n,3*n,{cube:n})),
+  ...[6,7,8,9,10].map(n=>Q('cx'+n,'Cube XL',n+'×'+n+'×'+n,n,3*n,{cube:n,dif:[.4,1.1]})),
+];
+PACKS.push(...NEW_PACKS);
+// Catégories de la page « Niveaux » (dans cet ordre)
+const CATS=[
+  ['Classiques',['Carré','Rectangle','Ascension','Tour']],
+  ['Séries',['Série 6×6','Série 7×7','Série 8×8','Série 9×9','Série 10×10']],
+  ['Formes',['Rond','Sablier','Anneau','Croix','Losange','Pyramide','Cœur','Cadre','Huit','Piliers']],
+  ['Contours libres',['Nuage','Trous']],
+  ['Murs',['Murs','Murs ronds','Murs XL']],
+  ['Couleurs',['Relais','Fusion','Défusion']],
+  ['Ponts et passages',['Ponts','Ponts XL','Passages','Passages XL']],
+  ['Hexagones',['Hexa','Hexa XL','Ruche']],
+  ['Lettres',['Alphabet']],
+  ['Cubes 3D',['Cube','Cube XL']],
+  ['Grands plateaux',['Géant','Géant rectangle']],
+  ['Extrême',['Extrême','Extrême rectangle']],
+];
+const catOf=sh=>(CATS.find(c=>c[1].includes(sh))||['Autres'])[0];
+// étoiles pour débloquer les nouveaux packs (ignoré tant que TOUT_OUVERT est vrai)
+Object.assign(UNLOCK,{'Ascension':40,'Tour':60,'Losange':45,'Pyramide':70,'Cœur':100,'Cadre':90,'Huit':130,'Piliers':160,
+  'Nuage':150,'Trous':180,'Ponts':140,'Ponts XL':260,'Passages':170,'Passages XL':280,'Hexa':120,'Hexa XL':240,'Ruche':160,'Alphabet':100,'Cube':200,'Cube XL':320,'Murs ronds':110,'Murs XL':220,'Géant':250,'Géant rectangle':300,'Extrême':350,'Extrême rectangle':400});
+[6,7,8,9,10].forEach((n,k)=>UNLOCK['Série '+n+'×'+n]=20+k*40);
+const SHAPES=CATS.flatMap(c=>c[1]).filter(sh=>PACKS.some(p=>p.shape===sh));
+const packById=id=>PACKS.find(p=>p.id===String(id));
+// plateaux utilisés pour le défi du jour (un différent chaque jour)
+const DAILY_PACKS=['6','r57','o7','7','s79','a7','x7','r68','o8'];
+// défi de la semaine : 10 niveaux sur un thème qui change chaque lundi, +3 indices quand tout est fini
+const WEEKLY_PACKS=['mu7','o8','re7','x8','fu7','s79','de7','a8'];
+const WEEK_N=10,WEEK_REWARD=3;
+// niveau de joueur : chaque étoile rapporte 10 XP, chaque couronne 5 XP ; un niveau = 250 XP
+const XP_STAR=10,XP_CROWN=5,XP_LEVEL=250;
+
+// ---------- Sauvegarde ----------
+let save={};
+try{save=JSON.parse(localStorage.getItem('filafil')||'{}')}catch(e){}
+save.done=save.done||{};            // niveau -> {moves, stars, crown}
+save.unlocked=save.unlocked||{};
+save.daily=save.daily||{last:'',streak:0};
+if(save.hints==null)save.hints=START_HINTS;
+if(save.sound==null)save.sound=true;
+save.cb=save.cb||'none';            // daltonisme : none | protan | deutan | tritan | achro
+save.sym=!!save.sym;                // numéros sur les lasers
+save.ombre=save.ombre!==false;      // ombre sous les points quand ils tombent en début de niveau
+// ?ombre=0 / ?ombre=1 dans l'adresse force le réglage sans le sauvegarder (page de démo des effets)
+const OMBRE_URL=new URLSearchParams(location.search).get('ombre');
+const dropShadow=()=>OMBRE_URL!=null?OMBRE_URL==='1':save.ombre;
+save.wins=save.wins||0;save.best=save.best||0;
+const persist=()=>{try{localStorage.setItem('filafil',JSON.stringify(save))}catch(e){}};
+// Thèmes visuels. Pour rendre un thème payant plus tard : mettre paid:true (il affichera un cadenas
+// tant que save.unlocked[id] n'est pas vrai — c'est là qu'il faudra brancher l'achat).
+const THEMES=[
+ {id:'lasers',f:'none',name:'Néon',style:'lasers',paid:false,a:'#a45cff',b:'#3f8cff',bg1:'#1a0b4a',bg2:'#050a2a',cell:'#0a0d38',grid:'#27308f',edge:'#6fb0ff'},
+ {id:'ronds',f:'saturate(.45) brightness(.5)',name:'Classique',style:'dots',plain:true,paid:false,a:'#4da3ff',b:'#7bd88f',bg1:'#171a22',bg2:'#0b0d12',cell:'#0f1116',grid:'#2a2f3c',edge:'#7d8699'},
+ {id:'cables',f:'saturate(.35) brightness(.8)',name:'Câbles',style:'cables',paid:false,a:'#3fa9ff',b:'#38e07b',bg1:'#16203a',bg2:'#06080f',cell:'#15171d',grid:'#2b2f3a',edge:'#8a93ab'},
+ {id:'cristal',f:'hue-rotate(-45deg) saturate(1.2)',name:'Cristal',style:'lasers',paid:false,a:'#5fe3ff',b:'#6f8cff',bg1:'#06304a',bg2:'#030d24',cell:'#06203a',grid:'#1c5a86',edge:'#8feaff'},
+ {id:'energie',f:'hue-rotate(150deg) saturate(1.3)',name:'Énergie',style:'lasers',paid:false,a:'#ff8a2a',b:'#ff3b5c',bg1:'#4a1608',bg2:'#150508',cell:'#2a0c0a',grid:'#7a2a1a',edge:'#ffb04a'},
+ {id:'espace',f:'saturate(.6) brightness(.65)',name:'Espace',style:'lasers',paid:false,a:'#7f8cff',b:'#c06bff',bg1:'#0b1030',bg2:'#000008',cell:'#05061a',grid:'#1d2460',edge:'#9aa6ff'},
+ {id:'arc',f:'hue-rotate(70deg) saturate(1.3)',name:'Arc-en-ciel',style:'lasers',paid:false,a:'#ff5cd2',b:'#ffd23d',bg1:'#3a0b4a',bg2:'#061a2a',cell:'#120a30',grid:'#4a2a8f',edge:'#ff9ae4'},
+];
+const locked=t=>t.paid&&!save.unlocked[t.id];
+// thème par défaut : « Classique » (ronds de couleurs sur fond uni, le plus sobre)
+const DEFAULT_THEME='ronds';
+let theme=THEMES.some(t=>t.id===save.theme&&!locked(t))?save.theme:DEFAULT_THEME;
+const TH=()=>THEMES.find(t=>t.id===theme)||THEMES[0];
+function applyTheme(){const T=TH(),st=document.documentElement.style;for(const k of['a','b','bg1','bg2'])st.setProperty('--'+k,T[k]);st.setProperty('--bgf',T.f||'none');cv.style.filter=T.style==='dots'?'none':'';document.body.classList.toggle('plain',!!T.plain)}
+
+const totalStars=()=>Object.values(save.done).reduce((a,d)=>a+(d.stars||0),0);
+const totalCrowns=()=>Object.values(save.done).filter(d=>d.crown).length;
+const playerXp=()=>totalStars()*XP_STAR+totalCrowns()*XP_CROWN;
+const playerLvl=()=>1+Math.floor(playerXp()/XP_LEVEL);
+if(save.plvl==null)save.plvl=playerLvl();   // pas de récompenses rétroactives pour une ancienne sauvegarde
+// MODE TEST : tout est débloqué. Remettre TOUT_OUVERT à false avant de publier le jeu.
+const TOUT_OUVERT=true;
+const shapeOpen=sh=>TOUT_OUVERT||totalStars()>=UNLOCK[sh];
+const packCrown=pk=>{for(let l=0;l<PER_PACK;l++){const d=save.done[pk.id+'-'+l];if(!d||!d.crown)return false}return true};
+
+// ---------- Dates (défi du jour) ----------
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>fmt(new Date());
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return fmt(d)};
+const dayNum=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const streakNow=()=>(save.daily.last===today()||save.daily.last===yesterday())?save.daily.streak:0;
+// semaines comptées à partir d'un lundi (le 01/01/1970 était un jeudi)
+const weekNum=()=>Math.floor((dayNum()+3)/7);
+function weekState(){
+  const w=weekNum();
+  if(!save.weekly||save.weekly.w!==w)save.weekly={w,done:[]};
+  return save.weekly;
+}
+const weekPack=()=>packById(WEEKLY_PACKS[weekNum()%WEEKLY_PACKS.length]);
+const weekEnd=()=>{const d=new Date((weekNum()*7-3+6)*864e5);return d.getUTCDate()+'/'+String(d.getUTCMonth()+1).padStart(2,'0')};
+
+// ---------- Sons ----------
+let ac=null;
+const VOL=()=>save.vol==null?1:save.vol;      // volume général, de 0 à 1
+function beep(freq,dur=.08,type='sine',vol=.12,when=0){
+  if(!save.sound||VOL()<.02)return;
+  vol*=VOL();
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur);
+  }catch(e){}
+}
+// Petit son sec (tic, toc, clic...) : une note très courte qui descend, ou un souffle filtré
+function tick(o,volK){
+  if(!save.sound||VOL()<.02)return;
+  volK=(volK||1)*VOL();
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    const t=ac.currentTime+(o.when||0),g=ac.createGain();
+    g.gain.setValueAtTime((o.vol||.2)*(volK||1),t);g.gain.exponentialRampToValueAtTime(.001,t+o.dur);g.connect(ac.destination);
+    if(o.noise){
+      const n=Math.ceil(ac.sampleRate*o.dur),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+      for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+      const src=ac.createBufferSource(),fl=ac.createBiquadFilter();src.buffer=b;fl.type='bandpass';fl.frequency.value=o.f0;fl.Q.value=o.q||2;
+      src.connect(fl);fl.connect(g);src.start(t);
+    }else{
+      const os=ac.createOscillator();os.type=o.type||'sine';os.frequency.setValueAtTime(o.f0,t);
+      if(o.f1)os.frequency.exponentialRampToValueAtTime(o.f1,t+o.dur);
+      os.connect(g);os.start(t);os.stop(t+o.dur+.02);
+    }
+  }catch(e){}
+}
+// Sons au choix (Paramètres) : pick = quand on prend une couleur, link = quand on la relie
+const SOUNDS=[
+  {name:'Toc bois',pick:[{f0:900,f1:500,dur:.06,vol:.4}],link:[{f0:620,f1:300,dur:.09,vol:.5}]},
+  {name:'Tic sec',pick:[{f0:2200,f1:1400,dur:.03,vol:.22,type:'square'}],link:[{f0:1500,f1:900,dur:.05,vol:.28,type:'square'}]},
+  {name:'Tic-toc',pick:[{f0:1300,f1:1000,dur:.04,vol:.35,type:'triangle'}],link:[{f0:1300,f1:1000,dur:.04,vol:.35,type:'triangle'},{f0:800,f1:560,dur:.07,vol:.42,type:'triangle',when:.1}]},
+  {name:'Clic',pick:[{noise:1,f0:3000,q:3,dur:.025,vol:.55}],link:[{noise:1,f0:1800,q:2,dur:.045,vol:.65}]},
+  {name:'Bulle',pick:[{f0:500,f1:1000,dur:.07,vol:.3}],link:[{f0:350,f1:900,dur:.11,vol:.35}]},
+  {name:'Notes',old:true},
+];
+const sndId=()=>save.snd==null?5:save.snd;          // « Notes » par défaut
+const SND=()=>SOUNDS[sndId()]||SOUNDS[5];
+// Plus on a de liaisons réussies sur le plateau, plus le son de liaison est aigu (gamme qui monte).
+const SCALE=[0,2,4,7,9,12,14,16,19,21,24,26,28,31];
+const linkPitch=()=>{let n=1;try{n=paths.filter((_,k)=>isDone(k)).length}catch(e){}return 2**(SCALE[Math.max(0,Math.min(SCALE.length-1,n-1))]/12)};
+const sfx={
+  pick:()=>{const S=SND();if(!S.old)S.pick.forEach(o=>tick(o))},
+  step:n=>{const S=SND();if(S.old)beep(280+Math.min(n,20)*28,.045,'triangle',.05);else tick(S.pick[0],.22)},
+  link:()=>{const S=SND(),k=linkPitch();if(S.old){beep(440*k,.1);beep(660*k,.16,'sine',.12,.08)}else S.link.forEach(o=>tick({...o,f0:o.f0*k,f1:o.f1&&o.f1*k}))},
+  win:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',.14,i*.11)),
+  crown:()=>[784,988,1175,1568].forEach((f,i)=>beep(f,.28,'sine',.13,.5+i*.1)),
+  bad:()=>beep(150,.22,'sawtooth',.06),
+};
+
+// ---------- Générateur de niveaux ----------
+// Hasard reproductible : le niveau N est toujours le même.
+function rng(seed){return function(){seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const neighbors=(W,H,mask)=>i=>{const x=i%W,y=(i/W)|0,a=[];
+  if(x>0&&mask[i-1])a.push(i-1);if(x<W-1&&mask[i+1])a.push(i+1);if(y>0&&mask[i-W])a.push(i-W);if(y<H-1&&mask[i+W])a.push(i+W);return a};
+
+const adjIn=W=>(a,b)=>{const d=Math.abs(a-b);return d===W||(d===1&&((a/W)|0)===((b/W)|0))};
+// Un fil "se touche" si deux de ses cases sont voisines sans se suivre : il pourrait alors prendre
+// un raccourci et laisser des cases vides. On interdit donc ces fils dans les solutions.
+const wouldTouch=(p,c,A)=>{for(let j=0;j<p.length-1;j++)if(A(p[j],c))return true;return false};
+const selfTouch=(p,A)=>{for(let i=0;i<p.length;i++)for(let j=i+2;j<p.length;j++)if(A(p[i],p[j]))return true;return false};
+
+// Vérificateur : existe-t-il une façon de TOUT relier en laissant des cases vides ?
+// true = oui (niveau refusé), false = non (niveau garanti), null = trop long à vérifier.
+// links (facultatif) : passages entre cases non voisines (Map case -> [cases]), pour le mode Passages
+// links.cut (facultatif) : paires de cases voisines dans la grille mais PAS sur le plateau (cube : faces différentes)
+const withLinks=(nb,A,links)=>{if(!links)return[nb,A];const cut=links.cut,ok=(a,b)=>!cut||!cut.has(Math.min(a,b)*1000+Math.max(a,b));
+  return[c=>nb(c).filter(v=>ok(c,v)).concat(links.get(c)||[]),(a,b)=>(A(a,b)&&ok(a,b))||(links.get(a)||[]).includes(b)]};
+function looseSolution(W,H,mask,segs,budget,links){
+  const[nbf,A]=withLinks(neighbors(W,H,mask),adjIn(W),links),N=W*H,k=segs.length,nbl=[];
+  for(let i=0;i<N;i++)nbl.push(mask[i]?nbf(i):[]);
+  const occ=new Int8Array(N).fill(-1),ends=segs.map(s=>[s[0],s[s.length-1]]);
+  let free=0,nodes=0,stamp=0;
+  for(let i=0;i<N;i++)if(mask[i])free++;
+  ends.forEach(([a,b],c)=>{for(const e of[a,b]){if(occ[e]<0)free--;occ[e]=c}});
+  const stack=new Int32Array(N),seen=new Int32Array(N);
+  const reach=(from,to)=>{stamp++;let sp=0;stack[sp++]=from;seen[from]=stamp;
+    while(sp){const c=stack[--sp];for(const v of nbl[c]){if(v===to)return true;if(occ[v]<0&&seen[v]!==stamp){seen[v]=stamp;stack[sp++]=v}}}
+    return false};
+  const feasible=from=>{for(let c=from;c<k;c++)if(!reach(ends[c][0],ends[c][1]))return false;return true};
+  const next=c=>c===k-1?free>0:(feasible(c+1)&&route(c+1,ends[c+1][0],[ends[c+1][0]]));
+  function route(c,head,path){
+    if(++nodes>budget)throw 0;
+    const target=ends[c][1];
+    if(nbl[head].includes(target))return next(c);
+    for(const v of nbl[head]){
+      if(occ[v]>=0||wouldTouch(path,v,A))continue;
+      occ[v]=c;free--;path.push(v);
+      if(reach(v,target)&&feasible(c+1)&&route(c,v,path))return true;
+      path.pop();occ[v]=-1;free++;
+    }
+    return false;
+  }
+  try{return route(0,ends[0][0],[ends[0][0]])}catch(e){return null}
+}
+const BUDGET=25000;
+let genInfo={};
+let genNew=false,noCheck=false;   // noCheck : on saute la vérification d'unicité (ponts, grands passages)
+// genNew : vrai pendant la génération d'un niveau des nouveaux packs (réglages plus rapides, sans toucher aux anciens niveaux)
+
+// Plateaux pleins (carré, rectangle) :
+// 1) un chemin "serpent" qui passe par TOUTES les cases, 2) on le mélange, 3) on le coupe en fils
+// (on coupe dès qu'un fil risquerait de se toucher), 4) on vérifie qu'on ne peut pas tout relier sans tout remplir.
+function genRect(W,H,seed,d){
+  const N=W*H,mask=new Uint8Array(N).fill(1),nb=neighbors(W,H,mask),A=adjIn(W);
+  const kT=Math.max(3,Math.round((W+H)/2*(1.25-.5*(d==null?.5:d)))),kMax=Math.min(MAXK,kT+3);
+  let fallback=null,any=null;
+  // grands plateaux (plus de 100 cases) : la vérification « une seule solution » devient très coûteuse,
+  // on limite donc le nombre d'essais et le budget de vérification pour rester rapide sur téléphone
+  const bigN=N>100,fastN=genNew&&N>=64,maxAtt=bigN?12:fastN?30:300,budget=bigN||fastN?6000:BUDGET;
+  for(let att=0;att<maxAtt;att++){
+    const r=rng(seed+att*7919);
+    let p=[];
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)p.push(y*W+(y%2?W-1-x:x));
+    for(let k=0;k<N*30;k++){
+      if(r()<.5)p.reverse();
+      const c=nb(p[0]).filter(v=>v!==p[1]);
+      const i=p.indexOf(c[(r()*c.length)|0]);
+      p=p.slice(0,i).reverse().concat(p.slice(i));
+    }
+    const newMax=()=>4+((r()*Math.max(1,2*N/kT-4))|0);
+    const segs=[];let cur=[p[0]],max=newMax();
+    for(let i=1;i<N;i++){
+      if(cur.length>=max||wouldTouch(cur,p[i],A)){segs.push(cur);cur=[p[i]];max=newMax()}else cur.push(p[i]);
+    }
+    if(cur.length<3){const m=segs[segs.length-1].concat(cur);if(selfTouch(m,A))continue;segs[segs.length-1]=m}else segs.push(cur);
+    if(segs.length<3||segs.length>kMax)continue;
+    any=any||segs;
+    const loose=looseSolution(W,H,mask,segs,budget);
+    if(loose===false){genInfo={att,ok:true};return segs}
+    if(loose===null&&!fallback)fallback=segs;
+    if(att>=40&&fallback)break;
+  }
+  genInfo={ok:false};
+  return fallback||any||genRect(W,H,seed+7,(d==null?.5:d)-.3);
+}
+// Plateaux à forme spéciale (rond, sablier...) :
+// on fait pousser des fils un par un dans les cases libres (en commençant par les coins les plus coincés),
+// puis on recolle les fils trop courts, et on fait la même vérification.
+function genMask(W,H,mask,seed,d,links){
+  const cells=[];for(let i=0;i<W*H;i++)if(mask[i])cells.push(i);
+  const N=cells.length,[nb,A]=withLinks(neighbors(W,H,mask),adjIn(W),links);
+  // plafond de 12 fils comme avant pour les plateaux jusqu'à 100 cases (les anciens niveaux ne changent pas)
+  // grands plateaux : environ 15 cases par fil en moyenne (comme les grandes grilles du commerce), 18 couleurs au plus
+  // nouveaux packs : nombre de couleurs = √cases × (1,45 − 0,6 × difficulté)
+  //   ex. 6×6 : 9 → 5 couleurs ; 10×10 : 14 → 8 ; 15×15 : 18 → 13 ; extrême (difficulté 1,3) : encore moins
+  const dd=d==null?.5:d;
+  const kT=genNew?Math.max(3,Math.min(MAXK-1,Math.round(Math.sqrt(N)*(1.45-.6*dd)))):
+    Math.max(3,Math.min(12,Math.round(N/6*(1.25-.5*dd)))),avg=N/kT,kTop=genNew?kT+1:kT+2;
+  let fallback=null,any=null,tested=0;
+  for(let att=0;att<(genNew?4000:20000);att++){
+    const r=rng(seed+att*7919),used=new Uint8Array(W*H),paths=[];
+    const free=c=>nb(c).filter(v=>!used[v]);
+    const pickMin=list=>{let best=[],bd=9;for(const c of list){const d=free(c).length;if(d<bd){bd=d;best=[c]}else if(d===bd)best.push(c)}return best[(r()*best.length)|0]};
+    let left=N;
+    while(left>0){
+      let c=pickMin(cells.filter(v=>!used[v]));
+      const p=[c];used[c]=1;left--;
+      const max=3+((r()*avg*1.5)|0);
+      while(p.length<max){const f=free(p[p.length-1]).filter(v=>!wouldTouch(p,v,A));if(!f.length)break;c=r()<.3?f[(r()*f.length)|0]:pickMin(f);p.push(c);used[c]=1;left--}
+      paths.push(p);
+    }
+    const merge=(pi,relax)=>{
+      const p=paths[pi],a=p[0],b=p[p.length-1];
+      for(let qi=0;qi<paths.length;qi++){
+        if(qi===pi)continue;
+        const q=paths[qi],c0=q[0],c1=q[q.length-1];let m=null;
+        if(A(b,c0))m=p.concat(q);else if(A(b,c1))m=p.concat(q.slice().reverse());
+        else if(A(a,c1))m=q.concat(p);else if(A(a,c0))m=p.slice().reverse().concat(q);
+        if(m&&(relax||!selfTouch(m,A))){paths[pi]=m;paths.splice(qi,1);return true}
+      }
+      return false;
+    };
+    // grands plateaux : un petit bout coincé contre le milieu d'un fil Q s'y accroche ; Q est coupé en deux à cet endroit
+    // (Q1 = début de Q + le petit bout, Q2 = la fin de Q, gardée seulement si elle fait au moins 3 cases)
+    const graft=pi=>{
+      const p=paths[pi];
+      for(const pp of[p,p.slice().reverse()]){const e=pp[0];
+        for(let qi=0;qi<paths.length;qi++){if(qi===pi)continue;const q=paths[qi];
+          for(let i=0;i<q.length;i++){if(!A(q[i],e))continue;
+            for(const qq of[q,q.slice().reverse()]){const j=qq.indexOf(q[i]),q1=qq.slice(0,j+1).concat(pp),q2=qq.slice(j+1);
+              if(q2.length&&q2.length<3)continue;
+              paths[qi]=q1;if(q2.length)paths[pi]=q2;else paths.splice(pi,1);return true}}}}
+      return false;
+    };
+    let ok=true;
+    // grands plateaux (plus de 100 cases), ou nouveaux packs après 40 essais ratés : si les fusions « propres » ne
+    // suffisent plus, on accepte des fusions où un fil longe un peu lui-même (le niveau reste faisable, il a juste
+    // plusieurs solutions possibles)
+    const bigB=N>100||(genNew&&att>=40);let relaxed=false;
+    for(let guard=0;guard<N*3;guard++){const i=paths.findIndex(p=>p.length<3);if(i<0)break;if(!merge(i)&&!(bigB&&merge(i,true))&&!((bigB||genNew)&&graft(i))){ok=false;break}}
+    while(ok&&paths.length>kTop){
+      const order=paths.map((p,i)=>i).sort((a,b)=>paths[a].length-paths[b].length);
+      let done=false;for(const i of order){if(merge(i,relaxed)){done=true;break}}
+      if(!done){if(bigB&&!relaxed){relaxed=true;continue}ok=false}
+    }
+    if(!ok||paths.length<3||paths.length>MAXK)continue;
+    any=any||paths;
+    if(noCheck){genInfo={ok:false};return paths}
+    const loose=N>150?null:looseSolution(W,H,mask,paths,N>100||(genNew&&N>=64)?6000:BUDGET,links);   // au-delà de 150 cases : pas de vérification (trop longue)
+    if(loose===false){genInfo={att,ok:true};return paths}
+    if(loose===null&&!fallback)fallback=paths;
+    if(++tested>=(N>100?12:genNew&&N>=64?15:60)&&(fallback||any))break;
+  }
+  genInfo={ok:false};
+  if(!fallback&&!any)throw new Error('génération impossible');
+  return fallback||any;
+}
+
+
+// ---------- Niveaux à prisme (Fusion / Défusion) ----------
+// On part d'un niveau normal. On coupe un laser en deux à une case : cette case devient le prisme.
+// Un laser voisin, dont le bout touche cette case, est prolongé jusqu'au prisme. Trois lasers s'y rejoignent.
+//   Fusion   : 2 lasers entrent, 1 laser (le mélange) sort vers son cristal.
+//   Défusion : 1 laser entre, 2 lasers (les couleurs séparées) sortent vers leurs cristaux.
+function buildPrism(base,set,variant,r){
+  const segs=[],prisms=[],fixed=[],recipes=[],used=new Set();
+  const pick=set.length>1?MIX2[(r()*MIX2.length)|0]:[(r()*MIX.length)|0];
+  set.forEach((c,n)=>{
+    const P=base[c.pi],Q=base[c.qi],cell=P[c.i],a=P.slice(0,c.i+1),tail=P.slice(c.i);
+    const q=c.first?Q.slice().reverse():Q.slice();     // q se termine juste à côté du prisme
+    const m=MIX[pick[n]],k=segs.length;used.add(c.pi);used.add(c.qi);
+    if(variant==='fusion'){segs.push(a,q.concat(cell),tail);fixed.push(m.a[0],m.b[0],m.c[0]);prisms.push({cell,type:'fusion',ins:[k,k+1],outs:[k+2]})}
+    else{segs.push(a,tail,[cell].concat(q.slice().reverse()));fixed.push(m.c[0],m.a[0],m.b[0]);prisms.push({cell,type:'split',ins:[k],outs:[k+1,k+2]})}
+    recipes.push(m);
+  });
+  base.forEach((p,i)=>{if(!used.has(i))segs.push(p)});
+  return{segs,prisms,fixed,recipes};
+}
+function genPrism(W,H,mask,seed,variant,d){
+  const A=adjIn(W),want=W*H>=49?2:1;
+  let fb=null,ok1=null;
+  for(let att=0;att<14;att++){
+    const sd=seed+att*9973,r=rng(sd*17+3);
+    const base=genRect(W,H,sd,d).map(p=>r()<.5?p.slice().reverse():p.slice());
+    const cands=[];
+    base.forEach((P,pi)=>{if(P.length<4)return;
+      for(let i=1;i<P.length-1;i++)base.forEach((Q,qi)=>{if(qi===pi)return;
+        for(const first of[true,false]){const qe=first?Q[0]:Q[Q.length-1];
+          if(A(qe,P[i])&&!Q.some(v=>v!==qe&&A(v,P[i])))cands.push({pi,i,qi,first})}})});
+    for(let i=cands.length-1;i>0;i--){const j=(r()*(i+1))|0;[cands[i],cands[j]]=[cands[j],cands[i]]}
+    for(let t=0;t<Math.min(8,cands.length);t++){
+      const c1=cands[t],set=[c1];
+      if(want>1){const c2=cands.find(c=>c.pi!==c1.pi&&c.pi!==c1.qi&&c.qi!==c1.pi&&c.qi!==c1.qi);if(c2)set.push(c2)}
+      const g=buildPrism(base,set,variant,r);
+      if(g.segs.length>OLD_MAXK)continue;
+      const loose=looseSolution(W,H,mask,g.segs,BUDGET);
+      if(loose===false){if(set.length===want){genInfo={att,ok:true};return g}ok1=ok1||g}
+      fb=fb||g;
+    }
+  }
+  genInfo={ok:!!ok1};
+  return ok1||fb||{segs:genRect(W,H,seed,d),prisms:[],fixed:[],recipes:[]};
+}
+
+// ---------- Mode Murs : des murs que les lasers ne traversent pas ----------
+// On part d'un niveau normal et on pose des murs sur des bords que la solution n'emprunte pas.
+function genWalls(W,H,mask,seed,d,shaped){
+  const segs=shaped||genNew?genMask(W,H,mask,seed,d):genRect(W,H,seed,d),r=rng(seed*29+11),used=new Set(),walls=new Set(),key=(a,b)=>Math.min(a,b)*1000+Math.max(a,b);
+  segs.forEach(p=>{for(let i=1;i<p.length;i++)used.add(key(p[i-1],p[i]))});
+  const frac=.34-.16*(d==null?.5:d);            // moins de murs (donc moins d'aide) quand la difficulté monte
+  for(let i=0;i<W*H;i++){
+    if(i%W<W-1&&!used.has(key(i,i+1))&&r()<frac)walls.add(key(i,i+1));
+    if(i+W<W*H&&!used.has(key(i,i+W))&&r()<frac)walls.add(key(i,i+W));
+  }
+  return{segs,walls};
+}
+// ---------- Mode Ponts : sur un pont, deux fils se croisent (un à l'horizontale, un à la verticale) ----------
+// On part d'un niveau normal (avec un peu plus de couleurs). Sur une case C qu'un fil P traverse tout droit,
+// si les cases de part et d'autre de C (dans l'autre sens) sont les bouts de deux autres fils Q1 et Q2,
+// on relie Q1 et Q2 en passant par C : C devient un pont, et il y a une couleur de moins.
+function genBridges(W,H,mask,seed,d,nB){
+  const A=adjIn(W);let best=null;
+  for(let att=0;att<25;att++){
+    const sd=seed+att*7331,r=rng(sd*5+9);noCheck=true;let segs;try{segs=genMask(W,H,mask,sd,d-.4).map(p=>p.slice())}finally{noCheck=false}const br=new Set();
+    for(let t=0;t<400&&br.size<nB;t++){
+      const pi=(r()*segs.length)|0,P=segs[pi];if(P.length<3)continue;
+      const j=1+((r()*(P.length-2))|0),c=P[j],a=P[j-1],b=P[j+1];
+      if(b-c!==c-a||br.has(c))continue;                         // P doit passer tout droit
+      const hz=Math.abs(c-a)===1,u=hz?c-W:c-1,v=hz?c+W:c+1;
+      if(hz?(c<W||c>=W*H-W):(c%W===0||c%W===W-1))continue;
+      if(!mask[u]||!mask[v]||br.has(u)||br.has(v))continue;
+      const q1=segs.findIndex(q=>q[0]===u||q[q.length-1]===u),q2=segs.findIndex(q=>q[0]===v||q[q.length-1]===v);
+      if(q1<0||q2<0||q1===q2||q1===pi||q2===pi)continue;
+      const Q1=segs[q1][0]===u?segs[q1].slice().reverse():segs[q1].slice(),Q2=segs[q2][0]===v?segs[q2].slice():segs[q2].slice().reverse();
+      const M=Q1.concat(c,Q2);if(selfTouch(M.filter(x=>x!==c),A))continue;
+      segs[q1]=M;segs.splice(q2,1);br.add(c);
+    }
+    if(br.size&&(!best||br.size>best.bridges.size))best={segs,bridges:br};
+    if(br.size>=nB)break;
+  }
+  genInfo={ok:false};
+  return best||{segs:genMask(W,H,mask,seed,d),bridges:new Set()};
+}
+// ---------- Mode Passages : certains bords se rejoignent (on sort à droite, on revient à gauche) ----------
+const wkey=(a,b)=>Math.min(a,b)*1000+Math.max(a,b);
+function genWarps(W,H,mask,seed,d,nW){
+  let best=null;
+  for(let att=0;att<10;att++){
+    const r=rng(seed*7+att*131),links=new Map(),warps=new Set(),link=(a,b)=>{(links.get(a)||links.set(a,[]).get(a)).push(b);(links.get(b)||links.set(b,[]).get(b)).push(a);warps.add(wkey(a,b))};
+    // nW rangées ou colonnes qui se rejoignent (ni au bord du plateau, pour que ce soit lisible)
+    const rows=[],cols=[];
+    for(let t=0;t<50&&rows.length+cols.length<nW;t++){
+      if(r()<.5){const y=1+((r()*(H-2))|0);if(!rows.includes(y)&&mask[y*W]&&mask[y*W+W-1])rows.push(y)}
+      else{const x=1+((r()*(W-2))|0);if(!cols.includes(x)&&mask[x]&&mask[(H-1)*W+x])cols.push(x)}
+    }
+    rows.forEach(y=>link(y*W,y*W+W-1));cols.forEach(x=>link(x,(H-1)*W+x));
+    noCheck=W*H>=90;let segs;try{segs=genMask(W,H,mask,seed+att*977,d,links)}finally{noCheck=false}const ok=genInfo.ok||W*H>=90;
+    // le niveau doit vraiment utiliser au moins un passage
+    const used=segs.some(p=>p.some((v,i)=>i&&warps.has(wkey(p[i-1],v))&&!adjIn(W)(p[i-1],v)));
+    const g={segs,warps};
+    if(used&&ok){genInfo={ok:true};return g}
+    if(used&&!best)best=g;
+  }
+  genInfo={ok:false};
+  return best||{segs:genMask(W,H,mask,seed,d),warps:new Set()};
+}
+// ---------- Mode Relais : le laser entre dans un relais et en ressort d'une autre couleur ----------
+// On coupe un laser en deux à une case : le relais. Plusieurs relais peuvent s'enchaîner sur le même laser.
+function genRelay(W,H,mask,seed,d){
+  const dd=d==null?.5:d,want=1+Math.round(dd*2)+(W*H>=64?1:0);
+  let fb=null;
+  for(let att=0;att<12;att++){
+    const sd=seed+att*9973,r=rng(sd*13+5),base=genRect(W,H,sd,d).map(p=>r()<.5?p.slice().reverse():p.slice());
+    const segs=base.map(c=>({c})),links=[];
+    for(let n=0;n<want&&segs.length<OLD_MAXK;n++){
+      const cand=segs.filter(q=>q.c.length>=5);if(!cand.length)break;
+      const sg=cand[(r()*cand.length)|0],i=2+((r()*(sg.c.length-4))|0);
+      const A={c:sg.c.slice(0,i+1)},B={c:sg.c.slice(i)};
+      links.forEach(L=>{if(L.out===sg)L.out=A;if(L.in===sg)L.in=B});
+      segs.splice(segs.indexOf(sg),1,A,B);links.push({cell:sg.c[i],in:A,out:B});
+    }
+    if(!links.length)continue;
+    const out=segs.map(q=>q.c),prisms=links.map(L=>({cell:L.cell,type:'relay',ins:[segs.indexOf(L.in)],outs:[segs.indexOf(L.out)]}));
+    const g={segs:out,prisms,fixed:[],recipes:[]};
+    if(looseSolution(W,H,mask,out,BUDGET)===false){genInfo={ok:true};return g}
+    fb=fb||g;
+  }
+  genInfo={ok:false};
+  return fb||{segs:genRect(W,H,seed,d)};
+}
+// Note de difficulté d'un niveau : beaucoup de virages et des lasers longs = plus dur
+function difficulty(segs){
+  let t=0,n=0;
+  for(const p of segs){n+=p.length;for(let i=2;i<p.length;i++)if(p[i]-p[i-1]!==p[i-1]-p[i-2])t++}
+  return t+2.5*n/segs.length;
+}
+
+// ---------- État du jeu ----------
+let replay=null,drawOrder=[],winDelay=0,tutoVis=false,walls=new Set();
+let cube=null;   // plateau en cube 3D (voir buildCube)
+let bridges=new Set(),warps=new Set(),warpHold=false,hex=false;   // hex = plateau en hexagones ; ponts (cases), passages (paires de cases), doigt « en attente » après un passage
+let flashUntil=0,hist=[],sparks=[],lastDraw=0,frameDt=0,curSeed=0,prisms=[],recipes=[],curFixed=[];
+let pack,W,H,mask,cellCount,level,sol,dots,paths,snap=null,active=-1,moves=0,lastColor=-1,hintsUsed=0,won=false,finger=null;
+let mode='normal';        // 'normal' | 'daily' (défi du jour) | 'chrono'
+let key=null;             // nom du niveau dans la sauvegarde (mode normal)
+let crownOk=false;        // la couronne est-elle encore possible sur ce niveau ?
+let chrono=null;          // {end, count, over}
+let tuto=!save.tuto;      // tutoriel du premier lancement
+const cv=$('#cv'),ctx=cv.getContext('2d');
+
+function load(pk,l,o={}){
+  pack=pk;W=pk.W;H=pk.H;level=l;won=false;mode=o.mode||'normal';
+  // graine du niveau : les anciens packs gardent leur formule (mêmes niveaux qu'avant),
+  // les nouveaux packs (salt) ajoutent un nombre tiré de leur identifiant
+  const salt=pk.salt?[...pk.id].reduce((a,c)=>(a*131+c.charCodeAt(0))%1000003,7)*389:0;
+  const seed=o.seed!=null?o.seed:(pk.fn?pk.id.charCodeAt(0)*31+W*1000+H*77:W*7919)+l*104729+13+salt;
+  hex=!!pk.hex;cube=pk.cube?buildCube(pk.cube):null;
+  if(pk.maskGen)mask=pk.maskGen(W,H,seed,l);
+  else{mask=new Uint8Array(W*H);for(let i=0;i<W*H;i++)mask[i]=pk.fn?(pk.fn(i%W,(i/W)|0,W,H)?1:0):1}
+  cellCount=mask.reduce((a,b)=>a+b,0);
+  const shaped=!!(pk.fn||pk.maskGen);genNew=!!pk.salt;
+  prisms=[];recipes=[];curFixed=[];walls=new Set();
+  // Difficulté croissante : du niveau 1 au niveau 30 d'une taille, il y a de moins en moins de lasers (donc des
+  // lasers plus longs). En plus, on fabrique 3 niveaux possibles et on garde le plus simple au début, le plus dur à la fin.
+  const dr=pk.dif||[0,1],dif=mode==='normal'?dr[0]+(dr[1]-dr[0])*l/(PER_PACK-1):.5;
+  // ponts / passages : leur nombre augmente avec la difficulté et la taille du plateau
+  const nExtra=dd=>1+Math.round(Math.max(0,dd)*1.5)+(cellCount>=64?1:0);
+  const make1=(sd,dif)=>pk.variant==='walls'?genWalls(W,H,mask,sd,dif,shaped):pk.variant==='relay'?genRelay(W,H,mask,sd,dif)
+    // hexagones : au-delà de 100 cases, pas de vérification d'unicité (elle n'aboutit jamais et coûte cher)
+    // cubes : même chose, avec le voisinage du cube
+    :pk.cube?(()=>{noCheck=cellCount>100;try{return{segs:genMask(W,H,mask,sd,dif,cube.links)}}finally{noCheck=false}})()
+    :pk.hex?(()=>{noCheck=cellCount>100;try{return{segs:genMask(W,H,mask,sd,dif,hexLinks(W,H,mask))}}finally{noCheck=false}})()
+    :pk.variant==='bridges'?genBridges(W,H,mask,sd,dif,nExtra(dif)):pk.variant==='warps'?genWarps(W,H,mask,sd,dif,nExtra(dif))
+    :pk.variant?genPrism(W,H,mask,sd+(pk.variant==='split'?555557:333331),pk.variant,dif):{segs:shaped||genNew?genMask(W,H,mask,sd,dif):genRect(W,H,sd,dif)};
+  // filet de sécurité : si une forme ne permet pas un niveau aussi difficile, on réessaie un peu plus facile
+  const make=sd=>{for(let k=0;;k++){try{return make1(sd,dif-k*.25)}catch(e){if(k>=6)throw e}}};
+  let g;
+  if(mode==='normal'){
+    // très grands plateaux : un seul essai (sinon la génération serait trop longue sur téléphone)
+    const huge=cellCount>=(pk.salt?80:140),big=cellCount>=72,c=(huge?[0]:big?[0,1]:[0,1,2]).map(j=>{const x=make(seed+j*7717);return{x,sc:difficulty(x.segs)}}).sort((a,b)=>a.sc-b.sc);
+    g=huge?c[0].x:big?c[dif<.5?0:1].x:c[dif<.34?0:dif<.67?1:2].x;
+  }else g=make(seed);
+  sol=g.segs;prisms=g.prisms||[];curFixed=g.fixed||[];recipes=g.recipes||[];walls=g.walls||new Set();
+  bridges=g.bridges||new Set();warps=g.warps||new Set();warpHold=false;
+  curSeed=seed;COLORS=pickColors(sol.length,seed,curFixed);sparks=[];
+  dots=new Array(W*H).fill(-1);
+  sol.forEach((s,c)=>{dots[s[0]]=c;dots[s[s.length-1]]=c});
+  prisms.forEach(p=>dots[p.cell]=-2);     // -2 = case d'un prisme (bout commun de 3 lasers)
+  // effet d'arrivée : la grille apparaît case par case, puis les points tombent un par un
+  introEl=0;dotRank=new Map();
+  // points : ordre de chute tiré au hasard à chaque ouverture du niveau
+  {const L=[];for(let i=0;i<W*H;i++)if(dots[i]!==-1)L.push(i);
+   for(let k=L.length-1;k>0;k--){const j=(Math.random()*(k+1))|0;[L[k],L[j]]=[L[j],L[k]]}
+   L.forEach((i,n)=>dotRank.set(i,n))}
+  paths=sol.map(()=>[]);
+  moves=0;lastColor=-1;hintsUsed=0;active=-1;snap=null;flashUntil=0;hist=[];drawOrder=[];replay=null;
+  key=mode==='normal'?pk.id+'-'+l:null;
+  crownOk=mode==='normal';
+  if(mode==='normal'){save.last={p:pk.id,l};persist()}
+  $('#lvlName').innerHTML=mode==='daily'?'📅 Défi du jour':mode==='weekly'?`📆 Semaine · <b>${l+1}/${WEEK_N}</b> - ${pk.shape}`:`<b>Niveau ${l+1}</b> - ${pk.shape} ${pk.label}`;
+  $('#btnNext').disabled=!(mode==='normal'||mode==='weekly');
+  $('#btnPrev').disabled=!(mode==='normal'||mode==='weekly')||(level===0&&(mode==='weekly'||PACKS.indexOf(pk)===0));
+  renderRecipe();
+  resize();
+}
+function backToNormal(){
+  chrono=null;
+  const last=save.last||{};
+  load(packById(last.p)||PACKS[0],Math.min(PER_PACK-1,last.l||0));
+}
+
+// La couronne se perd dès qu'on prend un indice ou qu'on annule / coupe un fil.
+// On peut retenter : le bouton ↺ (ou relancer le niveau) démarre un nouvel essai, couronne de nouveau possible.
+function spoil(){
+  if(!crownOk)return;
+  crownOk=false;
+  toast('👑 Couronne perdue — appuie sur ↺ pour retenter');sfx.bad();
+}
+
+const endOf=(c,cell)=>{const q=sol[c];return q[0]===cell||q[q.length-1]===cell};   // la case est-elle un bout du laser c ?
+const isDone=c=>{const p=paths[c];return p.length>1&&endOf(c,p[p.length-1])};
+// un laser qui sort d'un prisme ne s'allume que si tout ce qui doit y entrer est arrivé
+const lit=c=>{if(!isDone(c))return false;for(const p of prisms)if(p.outs.includes(c)&&!p.ins.every(isDone))return false;return true};
+const gridAdj=(a,b)=>{const ax=a%W,ay=(a/W)|0,bx=b%W,by=(b/W)|0;return Math.abs(ax-bx)+Math.abs(ay-by)===1};
+// voisines sans mur entre les deux, ou reliées par un passage (mode Passages)
+const adj=(a,b)=>(gridAdj(a,b)&&!walls.has(Math.min(a,b)*1000+Math.max(a,b))&&!(cube&&cube.cut.has(Math.min(a,b)*1000+Math.max(a,b))))
+  ||(cube&&(cube.links.get(a)||[]).includes(b))||(warps.size>0&&warps.has(wkey(a,b)))||(hex&&hexDiag(W,a,b));
+// centre d'une case et taille du plateau, en « largeurs de case »
+const cxy=i=>{const x=i%W,y=(i/W)|0;return cube?cube.ctr[i]:hex?[x+.5+(y&1)*.5,HR+y*1.5*HR]:[x+.5,y+.5]};
+const boardW=()=>cube?cube.w:hex?W+.5:W,boardH=()=>cube?cube.h:hex?HR*(2+1.5*(H-1)):H;
+// ce bord de la case i (t/b/l/r) est-il un passage vers le bord opposé ?
+const warpSide=(i,sd)=>{if(!warps.size)return false;const x=i%W,y=(i/W)|0;
+  return sd==='l'?x===0&&warps.has(wkey(i,i+W-1)):sd==='r'?x===W-1&&warps.has(wkey(i,i-W+1))
+    :sd==='t'?y===0&&warps.has(wkey(i,(H-1)*W+x)):y===H-1&&warps.has(wkey(i,x))};
+// sens dans lequel un fil traverse une case (pour les ponts) : 'h' horizontal, 'v' vertical
+const oriAt=(p,v)=>{const j=p.indexOf(v);if(j<0)return null;const n=j>0?p[j-1]:p[j+1];if(n==null)return null;return((n/W)|0)===((v/W)|0)?'h':'v'};
+
+// Le fil actif coupe les autres fils ; s'il recule, ils réapparaissent (grâce à la "photo" snap).
+// Sur un pont, deux fils peuvent partager la case s'ils la traversent dans des sens différents.
+function setActive(ap){
+  paths[active]=ap;
+  const set=new Set(ap);
+  for(let c=0;c<paths.length;c++){
+    if(c===active)continue;
+    const p=snap[c],j=p.findIndex(v=>set.has(v)&&dots[v]!==-2&&!(bridges.has(v)&&oriAt(p,v)&&oriAt(ap,v)&&oriAt(p,v)!==oriAt(ap,v)));
+    paths[c]=j<0?p.slice():p.slice(0,j);
+  }
+}
+
+function tryStep(c){
+  let ap=paths[active],last=ap[ap.length-1];
+  if(c===last)return true;
+  if(!mask[c])return false;                              // hors du plateau
+  // on part d'un prisme : on prend le laser dont l'autre bout est le plus près de la direction choisie
+  if(ap.length===1&&dots[last]===-2&&adj(last,c)){
+    const pz=prisms.find(p=>p.cell===last);let best=active,bd=1e9;
+    for(const k of[...pz.outs,...pz.ins]){if(k!==active&&isDone(k))continue;const q=sol[k],far=q[0]===last?q[q.length-1]:q[0];
+      const dd=Math.abs(far%W-c%W)+Math.abs(((far/W)|0)-((c/W)|0));if(dd<bd){bd=dd;best=k}}
+    if(best!==active){paths[active]=snap[active].slice();active=best;ap=[last];paths[active]=ap}
+  }
+  const i=ap.indexOf(c);
+  if(i>=0){setActive(ap.slice(0,i+1));return true}
+  if(!adj(last,c))return false;
+  if(ap.length>1&&endOf(active,last))return false;       // déjà relié
+  if(bridges.has(last)&&ap.length>1&&c-last!==last-ap[ap.length-2])return false;   // sur un pont, on va tout droit
+  if(dots[c]!==-1&&!endOf(active,c)){                     // bout d'un autre laser
+    // parti d'un prisme : si on arrive au bout d'un autre laser de ce prisme, c'est ce laser-là qu'on a tracé
+    const pz=dots[ap[0]]===-2&&prisms.find(p=>p.cell===ap[0]);
+    const k=pz?[...pz.outs,...pz.ins].find(k=>k!==active&&!isDone(k)&&c!==pz.cell&&endOf(k,c)):undefined;
+    if(k==null)return false;
+    paths[active]=snap[active].slice();active=k;paths[active]=ap;
+  }
+  setActive(ap.concat(c));
+  if(endOf(active,c)){sfx.link();if(navigator.vibrate)navigator.vibrate(15)}
+  else sfx.step(ap.length);
+  return true;
+}
+
+function cellAt(e){
+  const r=cv.getBoundingClientRect();
+  if(cube){   // cube : la case (losange) sous le doigt
+    const u=(e.clientX-r.left)/r.width*boardW(),v=(e.clientY-r.top)/r.height*boardH();
+    for(let i=0;i<W*H;i++){const q=cube.quads[i];let pos=0,neg=0;
+      for(let k=0;k<4;k++){const[ax,ay]=q[k],[bx,by]=q[(k+1)%4],cr=(bx-ax)*(v-ay)-(by-ay)*(u-ax);if(cr>0)pos++;else if(cr<0)neg++}
+      if(!pos||!neg)return i}
+    return -1;
+  }
+  if(hex){   // hexagones : la case dont le centre est le plus proche du doigt
+    const u=(e.clientX-r.left)/r.width*boardW(),v=(e.clientY-r.top)/r.height*boardH();let best=-1,bd=.36;
+    for(let i=0;i<W*H;i++){if(!mask[i])continue;const[a,b]=cxy(i),d=(a-u)**2+(b-v)**2;if(d<bd){bd=d;best=i}}
+    return best;
+  }
+  const x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);
+  if(x<0||y<0||x>=W||y>=H||!mask[y*W+x])return -1;
+  return y*W+x;
+}
+
+cv.addEventListener('pointerdown',e=>{
+  if(won)return;
+  const c=cellAt(e);if(c<0)return;
+  let col=-1,ap;
+  if(dots[c]===-2){const pz=prisms.find(p=>p.cell===c),cs=[...pz.outs,...pz.ins];col=cs.find(k=>!isDone(k));if(col==null)col=cs[0];ap=[c]}
+  else if(dots[c]>=0){col=dots[c];ap=[c]}
+  else for(let i=0;i<paths.length;i++){const j=paths[i].indexOf(c);if(j>=0){col=i;ap=paths[i].slice(0,j+1);break}}
+  if(col<0)return;
+  snap=paths.map(p=>p.slice());active=col;
+  setActive(ap);sfx.pick();
+  finger=e;cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove',e=>{
+  if(active<0)return;
+  finger=e;
+  const c=cellAt(e);
+  // Passages : après avoir traversé, le fil continue de l'autre côté ; le doigt doit venir le reprendre là-bas
+  // (ou revenir sur le fil pour le raccourcir)
+  if(warpHold){const ap=paths[active],last=ap[ap.length-1];if(c>=0&&(c===last||ap.includes(c)||gridAdj(last,c)))warpHold=false;else return}
+  if(c<0&&warps.size){
+    const ap=paths[active],last=ap[ap.length-1],r=cv.getBoundingClientRect();
+    const fx=Math.floor((e.clientX-r.left)/r.width*W),fy=Math.floor((e.clientY-r.top)/r.height*H),lx=last%W,ly=(last/W)|0;
+    let t=-1;
+    if(fx<0&&lx===0&&fy===ly)t=ly*W+W-1;else if(fx>=W&&lx===W-1&&fy===ly)t=ly*W;
+    else if(fy<0&&ly===0&&fx===lx)t=(H-1)*W+lx;else if(fy>=H&&ly===H-1&&fx===lx)t=lx;
+    if(t>=0&&warps.has(wkey(last,t))&&tryStep(t))warpHold=true;
+    return;
+  }
+  if(c>=0){
+    // si le doigt va vite, on avance case par case
+    let guard=0;
+    while(guard++<40){
+      const ap=paths[active],last=ap[ap.length-1];
+      if(last===c)break;
+      if(ap.includes(c)||adj(last,c)){tryStep(c);break}
+      if(hex||cube){   // hexagones, cube : la voisine la plus proche du doigt
+        const[u,v]=cxy(c);let nx=-1,bd=1e9;
+        for(let j=0;j<W*H;j++)if(mask[j]&&adj(last,j)){const[a,b]=cxy(j),d=(a-u)**2+(b-v)**2;if(d<bd){bd=d;nx=j}}
+        if(nx<0||!tryStep(nx))break;continue;
+      }
+      const lx=last%W,ly=(last/W)|0,cx=c%W,cy=(c/W)|0;
+      const nx=Math.abs(cx-lx)>=Math.abs(cy-ly)?lx+Math.sign(cx-lx):lx;
+      const ny=nx===lx?ly+Math.sign(cy-ly):ly;
+      if(!tryStep(ny*W+nx))break;
+    }
+  }
+});
+function endDrag(){
+  if(active<0)return;
+  const changed=snap[active].join()!==paths[active].join();
+  if(changed){drawOrder=drawOrder.filter(x=>x!==active);drawOrder.push(active);hist.push(snap.map(p=>p.slice()));if(hist.length>60)hist.shift()}
+  if(changed&&active!==lastColor){moves++;lastColor=active}
+  // un fil a-t-il été raccourci, effacé ou coupé pendant ce geste ? -> plus de couronne
+  const norm=p=>p.length>1?p:[];
+  if(paths.some((p,c)=>{const a=norm(snap[c]),b=norm(p);return b.length<a.length||a.some((v,i)=>b[i]!==v)}))spoil();
+  active=-1;snap=null;finger=null;warpHold=false;
+  check();
+}
+cv.addEventListener('pointerup',endDrag);
+cv.addEventListener('pointercancel',endDrag);
+
+// Replay : à la victoire, le plateau se vide puis les liaisons se retracent vite, dans l'ordre où le joueur les a faites.
+function startReplay(){
+  const ord=drawOrder.filter(c=>paths[c].length>1);
+  paths.forEach((p,c)=>{if(p.length>1&&!ord.includes(c))ord.push(c)});
+  const tot=ord.reduce((a,c)=>a+paths[c].length,0),dur=Math.min(1600,Math.max(750,tot*24)),start={};
+  let off=0;for(const c of ord){start[c]=off;off+=paths[c].length}
+  const wait=300;replay={t0:performance.now()+wait,dur,tot,start};
+  return wait+dur;
+}
+function replayView(){
+  if(!replay)return null;
+  const k=(performance.now()-replay.t0)/replay.dur;
+  if(k<0)return null;
+  if(k>=1){replay=null;return null}
+  const pos=k*replay.tot,full=[];
+  const ps=paths.map((p,c)=>{const st=replay.start[c];if(st==null){full[c]=false;return[]}
+    const n=Math.floor(pos-st)+1;full[c]=n>=p.length;return n<=0?[]:p.slice(0,Math.min(p.length,n))});
+  return{paths:ps,full};
+}
+function showWin(title,stars,lines,a,b){
+  $('#winTitle').textContent=title;
+  $('#winIcon').textContent='⏱';$('#winIcon').style.display=stars?'none':'';
+  $('#winStars').innerHTML='';$('#winStars').style.display=stars?'':'none';
+  // avec des étoiles (niveau normal, défi du jour) : les bonus sortent des cadeaux ; sinon (chrono) ils restent en texte
+  const gifts=stars?lines:[];
+  $('#winText').innerHTML=(stars?[]:lines).map(l=>'<div>'+l+'</div>').join('');
+  const myRun=++giftRun;
+  const set=(el,def)=>{el.style.display=def?'':'none';if(def){el.textContent=def[0];el.onclick=()=>{$('#win').classList.remove('show');if(def[1])def[1]()}}};
+  set($('#btnWinA'),a);set($('#btnWinB'),b);
+  // bouton « un indice contre une pub » (une fois par niveau terminé ; pas en mode chrono)
+  const ad=$('#btnAd');ad.style.display=stars?'':'none';ad.disabled=false;ad.innerHTML='+1 indice'+FILM;ad.onclick=()=>watchAd(ad);
+  // bouton « Partager » : un petit texte de résultat (sans grille, sans données perso)
+  const sh=$('#btnShare'),txt=winShare;winShare=null;
+  sh.style.display=txt?'':'none';sh.textContent='Partager';sh.onclick=()=>shareResult(txt,sh);
+  setTimeout(()=>{$('#win').classList.add('show');if(stars)playStars(stars);
+    if(gifts.length)setTimeout(()=>{if(myRun===giftRun&&$('#win').classList.contains('show'))showGifts(gifts)},700+stars*520)},winDelay||300);winDelay=0;
+}
+
+let winShare=null;   // texte à partager pour l'écran de fin en cours
+function shareResult(txt,btn){
+  const ok=()=>{btn.textContent='✓ Copié';toast('Résultat copié : colle-le dans un message 📋')};
+  if(navigator.share)navigator.share({text:txt}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok,()=>toast(txt));
+  else toast(txt);
+}
+function check(){
+  const k=paths.length,done=paths.filter((_,c)=>isDone(c)).length;
+  const filled=new Set(paths.flat()).size;
+  if(done<k)return;
+  if(filled<cellCount){flashUntil=performance.now()+3500;toast('Presque ! Il faut aussi remplir toutes les cases (elles clignotent) 😉');return}
+  won=true;
+  if(tuto){tuto=false;save.tuto=true;persist()}
+  if(mode==='chrono'){chrono.count++;sfx.link();setTimeout(()=>{if(chrono&&!chrono.over)nextChrono()},350);return}
+  sfx.win();
+  winDelay=startReplay()+500;
+  const perfect=moves<=k&&!hintsUsed,stars=hintsUsed?1:perfect?3:2;
+  const lines=[],starTxt='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  if(mode==='weekly'){
+    const wk=weekState();
+    if(!wk.done.includes(level)){
+      wk.done.push(level);
+      if(wk.done.length===WEEK_N){save.hints+=WEEK_REWARD;lines.push('🏆 Défi de la semaine terminé !',`🎁 +${WEEK_REWARD} indices`)}
+      else lines.push(`📆 Défi de la semaine : ${wk.done.length} / ${WEEK_N}`);
+    }
+    persist();
+    winShare=`Flow by Teloumy · 📆 Défi de la semaine (${pack.shape}) : ${wk.done.length}/${WEEK_N} ${starTxt}`;
+    showWin('Niveau terminé !',stars,lines,level<WEEK_N-1?['Suivant',()=>go(1)]:['Défis',()=>{backToNormal();nav('defis')}],['Rester ici',null]);return;
+  }
+  if(mode==='daily'){
+    const t=today();
+    if(save.daily.last!==t){
+      save.daily.streak=save.daily.last===yesterday()?save.daily.streak+1:1;save.daily.last=t;save.hints++;
+      lines.push(`📅 Défi du jour réussi ! Série : ${save.daily.streak} 🔥`,'🎁 +1 indice');
+    }else lines.push('📅 Défi du jour déjà validé aujourd\'hui.');
+    persist();
+    winShare=`Flow by Teloumy · 📅 Défi du jour ${new Date().toLocaleDateString('fr-FR')} ✅ ${starTxt} en ${moves} coups · série 🔥 ${streakNow()}`;
+    showWin('Niveau terminé !',stars,lines,['Continuer',backToNormal],null);return;
+  }
+  const before=SHAPES.filter(shapeOpen),prev=save.done[key],crown=crownOk,hadWorld=packCrown(pack);
+  save.done[key]={moves:prev?Math.min(prev.moves,moves):moves,stars:Math.max(prev&&prev.stars||0,stars),crown:!!(prev&&prev.crown)||crown};
+  if(!prev){save.wins++;if(save.wins%HINT_EVERY===0){save.hints++;lines.push(`🎁 ${HINT_EVERY} niveaux réussis : +1 indice`)}}
+  if(crown)sfx.crown();
+  if(!hadWorld&&packCrown(pack))lines.push(`Monde ${pack.shape} ${pack.label}<br>entièrement<br>couronné !`);
+  SHAPES.filter(shapeOpen).forEach(s=>{if(!before.includes(s))lines.push(`🔓 Nouvelle forme débloquée : ${s} !`)});
+  // récapitulatif quand le pack vient d'être terminé (30 niveaux réussis)
+  if(!prev&&doneIn(pack)===PER_PACK){let st=0;for(let l=0;l<PER_PACK;l++)st+=save.done[pack.id+'-'+l].stars||0;
+    lines.push(`🏁 Pack ${pack.shape} ${pack.label} terminé : ${st} / ${PER_PACK*3} ⭐`)}
+  // niveau de joueur : chaque nouveau niveau rapporte un indice
+  const lv=playerLvl();
+  if(lv>save.plvl){const n=lv-save.plvl;save.hints+=n;save.plvl=lv;lines.push(`⬆ Niveau de joueur ${lv} ! +${n} indice${n>1?'s':''}`)}
+  persist();
+  winShare=`Flow by Teloumy · ✅ ${pack.shape} ${pack.label} · niveau ${level+1} ${starTxt}${save.done[key].crown?' 👑':''} · joueur niv. ${playerLvl()}`;
+  showWin('Niveau terminé !',stars,lines,['Suivant',()=>go(1)],['Rester ici',null]);
+}
+
+// ---------- Défi du jour ----------
+function startDaily(){
+  chrono=null;
+  const d=dayNum();
+  load(packById(DAILY_PACKS[d%DAILY_PACKS.length]),0,{mode:'daily',seed:d*2654435+17});
+  toast(save.daily.last===today()?'Défi déjà réussi aujourd\'hui — tu peux le rejouer':'Un seul défi par jour : garde ta série 🔥');
+}
+// ---------- Défi de la semaine ----------
+function startWeekly(i){
+  chrono=null;
+  const wk=weekState();
+  if(i==null){i=0;while(i<WEEK_N-1&&wk.done.includes(i))i++}   // premier niveau pas encore réussi
+  load(weekPack(),i,{mode:'weekly',seed:weekNum()*7919+i*104729+99});
+}
+// ---------- Mode chrono ----------
+function startChrono(){
+  chrono={end:performance.now()+CHRONO_SECONDS*1000,count:0,over:false};
+  nextChrono();
+}
+function nextChrono(){
+  // 3 petits plateaux, puis des 6×6
+  load(PACKS[chrono.count<3?0:1],0,{mode:'chrono',seed:(Math.random()*1e9)|0});
+}
+function endChrono(){
+  chrono.over=true;won=true;active=-1;snap=null;finger=null;
+  const n=chrono.count,record=n>save.best;
+  if(record){save.best=n;persist()}
+  sfx.win();
+  winShare=`Flow by Teloumy · ⏱ Chrono : ${n} niveau${n>1?'x':''} en ${CHRONO_SECONDS/60} minutes${record?' 🏆 nouveau record !':''}`;
+  showWin('Temps écoulé !',0,[`${n} niveau${n>1?'x':''} résolu${n>1?'s':''} en ${CHRONO_SECONDS/60} minutes.`,record?'🏆 Nouveau record !':`Record : ${save.best}`],['Rejouer ⏱',startChrono],['Quitter',backToNormal]);
+}
+
+// ---------- Affichage des infos (appelé à chaque image) ----------
+function updateHud(laser){
+  const k=paths.length,done=paths.filter((_,c)=>isDone(c)).length;
+  const dotsSt=TH().style==='dots';
+  $('#lFlows').textContent=dotsSt?'Liaisons':laser?'Cristaux':'Ampoules';$('#iFlows').textContent=dotsSt?'🔵':laser?'💎':'💡';
+  $('#sFlows').textContent=`${done}/${k}`;
+  $('#sMoves').textContent=moves;
+  $('#sFill').textContent=Math.round(new Set(paths.flat()).size/cellCount*100)+'%';
+  $('#crown').className=mode!=='normal'?'off':crownOk||(save.done[key]&&save.done[key].crown&&won)?'':'lost';
+  $('#nHint').textContent=save.hints;
+  if(mode==='chrono'&&chrono){
+    const left=Math.max(0,chrono.end-performance.now()),sec=Math.ceil(left/1000);
+    $('#lvlName').textContent=`⏱ ${(sec/60)|0}:${String(sec%60).padStart(2,'0')} · ${chrono.count} résolu${chrono.count>1?'s':''}`;
+    if(left<=0&&!chrono.over)endChrono();
+  }
+  const tt=$('#tuto');
+  if(tuto){
+    tt.classList.add('show');
+    tt.textContent=done===0?TH().style==='dots'?'👆 Glisse d\'un rond jusqu\'au rond de la même couleur':(laser?'👆 Glisse depuis un émetteur jusqu\'au cristal de la même couleur':'👆 Glisse depuis une prise jusqu\'à l\'ampoule de la même couleur')
+                           :'Super ! Relie toutes les couleurs et remplis toutes les cases';
+  }else tt.classList.remove('show');
+  if(tt.classList.contains('show')!==tutoVis){tutoVis=!tutoVis;requestAnimationFrame(()=>pack&&resize())}   // le bandeau change la place disponible
+}
+
+// ---------- Dessin ----------
+function rgba(hex,a){const v=parseInt(hex.slice(1),16);return`rgba(${v>>16},${v>>8&255},${v&255},${a})`}
+// éclaircit (f>0) ou assombrit (f<0) une couleur
+function shade(hex,f){const v=parseInt(hex.slice(1),16),t=f<0?0:255,k=Math.abs(f);
+  const m=c=>Math.round(c+(t-c)*k);return`rgb(${m(v>>16)},${m(v>>8&255)},${m(v&255)})`}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function halo(x,y,r,col,a){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(col,a));g.addColorStop(1,rgba(col,0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+
+// --- Thème Câbles : une prise à relier à une ampoule ---
+function drawPlug(x,y,s,col){
+  const r=s*.3;
+  ctx.fillStyle='#e9edf5';rr(x-r,y-r,2*r,2*r,s*.09);ctx.fill();
+  ctx.lineWidth=s*.05;ctx.strokeStyle='#8d95a8';ctx.stroke();
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r*.74,0,7);ctx.fill();
+  ctx.fillStyle='#14161c';
+  ctx.beginPath();ctx.arc(x-r*.3,y,r*.15,0,7);ctx.arc(x+r*.3,y,r*.15,0,7);ctx.fill();
+}
+function drawBulb(x,y,s,col,on,t){
+  const gy=y-s*.07,r=s*.25;
+  if(on)halo(x,gy,s*(.8+.08*Math.sin(t*4)),col,.6);
+  // culot
+  ctx.fillStyle='#9aa1b3';rr(x-s*.1,y+s*.13,s*.2,s*.17,s*.03);ctx.fill();
+  ctx.strokeStyle='#5d6475';ctx.lineWidth=s*.025;
+  ctx.beginPath();ctx.moveTo(x-s*.1,y+s*.2);ctx.lineTo(x+s*.1,y+s*.2);ctx.moveTo(x-s*.1,y+s*.25);ctx.lineTo(x+s*.1,y+s*.25);ctx.stroke();
+  // verre
+  ctx.beginPath();ctx.arc(x,gy,r,0,7);
+  ctx.fillStyle=on?shade(col,.45):'#262a35';ctx.fill();
+  ctx.lineWidth=s*.05;ctx.strokeStyle=on?'#fff':col;ctx.stroke();
+  if(on){ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(x-r*.35,gy-r*.35,r*.22,0,7);ctx.fill()}
+  else{ctx.strokeStyle=col;ctx.lineWidth=s*.04;ctx.beginPath();ctx.moveTo(x-r*.4,gy+r*.3);ctx.lineTo(x-r*.2,gy-r*.2);ctx.lineTo(x,gy+r*.15);ctx.lineTo(x+r*.2,gy-r*.2);ctx.lineTo(x+r*.4,gy+r*.3);ctx.stroke()}
+}
+// --- Images (faites avec Meshy) : cristal et émetteur en gris, teintés ici dans la couleur du laser ---
+const SPR={},tintC=new Map();
+function loadSprite(name){
+  const im=new Image();
+  im.onload=()=>{
+    const n=160,c=document.createElement('canvas');c.width=c.height=n;
+    const x=c.getContext('2d');x.drawImage(im,0,0,n,n);
+    const d=x.getImageData(0,0,n,n),p=d.data;   // le noir devient transparent
+    for(let i=0;i<p.length;i+=4){const l=Math.max(p[i],p[i+1],p[i+2]);p[i+3]=Math.min(255,l*1.6);p[i]=p[i+1]=p[i+2]=l?Math.min(255,l*1.1+30):0}
+    x.putImageData(d,0,0);SPR[name]=c;tintC.clear();
+  };
+  im.src='img/'+name+'.png';
+}
+loadSprite('cristal');loadSprite('emetteur');
+function tinted(name,col,on){
+  const k=name+col+(on?1:0);let c=tintC.get(k);
+  if(!c){
+    const b=SPR[name];c=document.createElement('canvas');c.width=c.height=b.width;
+    const x=c.getContext('2d');x.drawImage(b,0,0);
+    x.globalCompositeOperation='multiply';x.fillStyle=on?shade(col,.1):col;x.fillRect(0,0,c.width,c.height);
+    x.globalCompositeOperation='destination-in';x.drawImage(b,0,0);
+    if(on){x.globalCompositeOperation='lighter';x.globalAlpha=.16;x.drawImage(b,0,0)}
+    if(tintC.size>140)tintC.clear();tintC.set(k,c);
+  }
+  return c;
+}
+// --- Thème Ronds : deux ronds de la même couleur à relier ---
+function drawDot(x,y,s,col,k){   // k = taille (1 = normale) ; aucun effet lumineux dans ce thème
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,s*.33*k,0,7);ctx.fill();
+}
+// --- Thème Lasers : un émetteur à relier à un cristal ---
+function drawEmitter(x,y,s,col,on,t){
+  halo(x,y,s*.6,col,on?.55:.35);
+  if(SPR.emetteur){const w=s*.86;ctx.drawImage(tinted('emetteur',col,on),x-w/2,y-w/2,w,w);
+    ctx.fillStyle='#fff';ctx.shadowColor=col;ctx.shadowBlur=s*.25;ctx.beginPath();ctx.arc(x,y,s*.075,0,7);ctx.fill();ctx.shadowBlur=0;return}
+  ctx.fillStyle='#1c1830';ctx.beginPath();ctx.arc(x,y,s*.3,0,7);ctx.fill();
+  ctx.lineWidth=s*.05;ctx.strokeStyle=col;ctx.stroke();
+  ctx.strokeStyle=rgba(col,.5);ctx.lineWidth=s*.03;ctx.beginPath();ctx.arc(x,y,s*.21,t*2,t*2+4.5);ctx.stroke();
+  ctx.shadowColor=col;ctx.shadowBlur=s*.3;
+  ctx.fillStyle=on?'#fff':col;ctx.beginPath();ctx.arc(x,y,s*.11,0,7);ctx.fill();
+  ctx.shadowBlur=0;
+}
+function drawCrystal(x,y,s,col,on,t){
+  const r=s*.41,w=r*.72;
+  halo(x,y,s*.62,col,on?.5:.38);
+  if(on){
+    halo(x,y,s*(.85+.1*Math.sin(t*5)),col,.65);
+    ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=s*.03;ctx.beginPath();
+    for(let k=0;k<4;k++){const a=t*.8+k*Math.PI/2,l=s*(.5+.08*Math.sin(t*6+k));ctx.moveTo(x+Math.cos(a)*r*.9,y+Math.sin(a)*r*.9);ctx.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l)}
+    ctx.stroke();
+  }
+  if(SPR.cristal){const cw=s*.66,ch=s*.9;ctx.drawImage(tinted('cristal',col,on),x-cw/2,y-ch/2,cw,ch);return}
+  ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+w,y-r*.2);ctx.lineTo(x,y+r);ctx.lineTo(x-w,y-r*.2);ctx.closePath();
+  const g=ctx.createLinearGradient(x-w,y-r,x+w,y+r);
+  g.addColorStop(0,on?'#fff':shade(col,-.35));g.addColorStop(1,on?col:shade(col,-.75));
+  ctx.fillStyle=g;ctx.fill();
+  ctx.lineJoin='round';ctx.lineWidth=s*.045;ctx.strokeStyle=on?'#fff':col;ctx.stroke();
+  // facettes
+  ctx.strokeStyle=on?'rgba(255,255,255,.7)':rgba(col,.6);ctx.lineWidth=s*.025;ctx.beginPath();
+  ctx.moveTo(x-w,y-r*.2);ctx.lineTo(x+w,y-r*.2);ctx.moveTo(x,y-r);ctx.lineTo(x-w*.35,y-r*.2);ctx.lineTo(x,y+r);ctx.lineTo(x+w*.35,y-r*.2);ctx.lineTo(x,y-r);ctx.stroke();
+}
+
+// --- Particules : des étincelles naissent le long des lasers, dérivent et s'éteignent ---
+function spawnSparks(p,col,on){
+  if(sparks.length>520)return;
+  let n=(on?7:3.5)*(p.length-1)*frameDt;n=Math.floor(n)+(Math.random()<n%1?1:0);
+  while(n-->0){
+    const k=(Math.random()*(p.length-1))|0,f=Math.random(),a=p[k],b=p[k+1];
+    const[ax,ay]=cxy(a),[bx,by]=cxy(b),ang=Math.random()*6.283,v=.1+Math.random()*.45,life=.35+Math.random()*.8;
+    sparks.push({x:ax+(bx-ax)*f+(Math.random()-.5)*.2,y:ay+(by-ay)*f+(Math.random()-.5)*.2,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v-.08,life,max:life,r:.018+Math.random()*.04,col,star:Math.random()<.16});
+  }
+}
+function drawSparks(s){
+  ctx.globalCompositeOperation='lighter';
+  for(const q of sparks){
+    q.life-=frameDt;if(q.life<=0)continue;
+    q.x+=q.vx*frameDt;q.y+=q.vy*frameDt;
+    const a=q.life/q.max,x=q.x*s,y=q.y*s,r=q.r*s*(.6+.4*a);
+    ctx.fillStyle=rgba(q.col,.55*a);ctx.beginPath();ctx.arc(x,y,r*2.2,0,7);ctx.fill();
+    ctx.fillStyle=`rgba(255,255,255,${.9*a})`;ctx.beginPath();ctx.arc(x,y,r*.8,0,7);ctx.fill();
+    if(q.star){const l=r*5*a;ctx.strokeStyle=`rgba(255,255,255,${.8*a})`;ctx.lineWidth=Math.max(1,r*.5);ctx.beginPath();ctx.moveTo(x-l,y);ctx.lineTo(x+l,y);ctx.moveTo(x,y-l);ctx.lineTo(x,y+l);ctx.stroke()}
+  }
+  ctx.globalCompositeOperation='source-over';
+  sparks=sparks.filter(q=>q.life>0);
+}
+
+// --- Prismes : deux dessins bien différents ---
+//   Fusion   = triangle de verre (les 2 couleurs entrent par la base, le mélange brille au centre)
+//   Défusion = hexagone à 6 facettes qui tourne (les 2 couleurs de sortie alternent)
+function drawPrism(x,y,s,pz,t){
+  const act=pz.ins.every(isDone),ci=pz.ins.map(k=>COLORS[k]),co=pz.outs.map(k=>COLORS[k]);
+  ctx.lineJoin='round';
+  if(pz.type==='relay'){   // relais : un anneau en deux moitiés (couleur qui entre en haut, couleur qui sort en bas)
+    const r=s*.36,ca=ci[0],cb=co[0];
+    halo(x,y,s*(act?.9:.6),cb,act?.7:.3);
+    ctx.fillStyle=rgba(ca,.95);ctx.beginPath();ctx.arc(x,y,r,Math.PI,0);ctx.closePath();ctx.fill();
+    ctx.fillStyle=act?cb:rgba(cb,.5);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI);ctx.closePath();ctx.fill();
+    ctx.shadowColor=cb;ctx.shadowBlur=s*.3;ctx.lineWidth=s*.06;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();ctx.shadowBlur=0;
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x,y-s*.13);ctx.lineTo(x+s*.11,y);ctx.lineTo(x,y+s*.13);ctx.lineTo(x-s*.11,y);ctx.closePath();ctx.fill();
+    return;
+  }
+  if(pz.type==='fusion'){
+    const r=s*.44,main=co[0],bx=r*.92,by=y+r*.7;
+    halo(x,y,s*(act?.95:.6),main,act?.75:.3);
+    ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+bx,by);ctx.lineTo(x-bx,by);ctx.closePath();
+    const g=ctx.createLinearGradient(x-bx,by,x+bx,by);g.addColorStop(0,rgba(ci[0],.9));g.addColorStop(.5,act?main:'#141a55');g.addColorStop(1,rgba(ci[1],.9));
+    ctx.fillStyle=g;ctx.fill();
+    ctx.shadowColor=main;ctx.shadowBlur=s*.3;ctx.lineWidth=s*.06;ctx.strokeStyle='#fff';ctx.stroke();ctx.shadowBlur=0;
+    ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=s*.025;ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x-bx*.45,by);ctx.moveTo(x,y-r);ctx.lineTo(x+bx*.45,by);ctx.stroke();
+    ctx.fillStyle=act?'#fff':main;ctx.beginPath();ctx.arc(x,y+r*.2,s*.085*(act?1+.18*Math.sin(t*6):1),0,7);ctx.fill();
+  }else{
+    const r=s*.43,main=ci[0],a0=t*.7;
+    halo(x,y,s*(act?.95:.6),main,act?.75:.3);
+    for(let k=0;k<6;k++){const a=a0+k*Math.PI/3,b=a+Math.PI/3;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);ctx.lineTo(x+Math.cos(b)*r,y+Math.sin(b)*r);ctx.closePath();
+      ctx.fillStyle=act?co[k%2]:rgba(co[k%2],.45);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=s*.02;ctx.stroke()}
+    ctx.beginPath();for(let k=0;k<6;k++){const a=a0+k*Math.PI/3;k?ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r):ctx.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}ctx.closePath();
+    ctx.shadowColor=main;ctx.shadowBlur=s*.3;ctx.lineWidth=s*.055;ctx.strokeStyle='#fff';ctx.stroke();ctx.shadowBlur=0;
+    ctx.fillStyle=main;ctx.beginPath();ctx.arc(x,y,s*.13,0,7);ctx.fill();ctx.lineWidth=s*.035;ctx.strokeStyle='#fff';ctx.stroke();
+  }
+}
+// Bandeau qui rappelle le mélange du niveau
+function renderRecipe(){
+  const el=$('#recipe');
+  if(walls.size){el.innerHTML='<small>▮ Les lasers ne traversent pas les murs.</small>';el.classList.add('show');return}
+  if(bridges.size){el.innerHTML='<small>▢ Pont : deux couleurs peuvent s\'y croiser, chacune tout droit.</small>';el.classList.add('show');return}
+  if(cube){el.innerHTML='<small>🧊 Cube : les fils passent d\'une face à l\'autre par les arêtes.</small>';el.classList.add('show');return}
+  if(hex){el.innerHTML='<small>⬢ Hexagones : chaque case a 6 voisines, les fils peuvent aussi partir en biais.</small>';el.classList.add('show');return}
+  if(warps.size){el.innerHTML='<small>▸ Flèche au bord : glisse hors de la grille, le fil revient du côté opposé. Reprends-le là-bas.</small>';el.classList.add('show');return}
+  if(!prisms.length){el.classList.remove('show');el.innerHTML='';return}
+  if(prisms[0].type==='relay'){el.innerHTML='<small>◎ Relais : le laser y entre, puis en ressort d\'une autre couleur.</small>';el.classList.add('show');return}
+  const chip=c=>`<span><i style="background:${c[0]}"></i>${c[1]}</span>`,fu=prisms[0].type==='fusion';
+  el.innerHTML=prisms.map((p,n)=>{const m=recipes[n];return`<div>${fu?chip(m.a)+'+'+chip(m.b)+'='+chip(m.c):chip(m.c)+'→'+chip(m.a)+'+'+chip(m.b)}</div>`}).join('')
+    +`<small>${fu?'🔺 Amène les 2 lasers au prisme, puis relie le prisme au cristal.':'⬡ Amène le laser au prisme, puis relie le prisme aux 2 cristaux.'}</small>`;
+  el.classList.add('show');
+}
+
+// --- Effet d'arrivée d'un niveau (durées en secondes, volontairement courtes) ---
+const DOT_START=.05,DOT_GAP=.035,DOT_FALL=.3;
+let introEl=99,dotRank=new Map();   // introEl = temps écoulé de l'animation d'arrivée (avance seulement quand le plateau est visible)
+const clamp01=v=>v<0?0:v>1?1:v;
+// État de chute d'un point : null = pas encore tombé ; sinon hauteur h (1 = en haut, 0 = posé) et ombre (0..1)
+function dropState(i,el){
+  const r=dotRank.get(i);if(r==null)return{h:0,sh:0};
+  const u=(el-DOT_START-r*DOT_GAP)/DOT_FALL;
+  if(u<-.6)return null;
+  if(u<0)return{h:1,sh:0,wait:1,u};                     // pas encore visible, mais l'ombre se prépare
+  if(u>=1.4)return{h:0,sh:0};
+  let h;
+  if(u<.72)h=1-Math.pow(u/.72,2);                        // chute qui accélère
+  else if(u<1)h=.13*Math.sin(Math.PI*(u-.72)/.28);       // petit rebond
+  else h=0;
+  return{h,sh:u<1?1:1-(u-1)/.4,u};
+}
+function introDone(el){return el>DOT_START+dotRank.size*DOT_GAP+DOT_FALL*1.4}
+
+function draw(){
+  if(!pack)return;
+  const t=performance.now()/1000,T=TH(),laser=T.style==='lasers';
+  frameDt=Math.min(.05,t-lastDraw);lastDraw=t;
+  const rv=replayView(),VP=rv?rv.paths:paths,litV=c=>lit(c)&&(!rv||rv.full[c]);
+  const s=cv.width/boardW(),cc=i=>{const[u,v]=cxy(i);return[u*s,v*s]};
+  // une case : carré, ou hexagone (pointe en haut) ; big = légèrement agrandie pour ne pas laisser de jour entre les cases
+  const hexPath=(i,k)=>{const[x,y]=cc(i),R=s*HR*k;ctx.beginPath();for(let j=0;j<6;j++){const a=Math.PI/3*j-Math.PI/2;ctx.lineTo(x+R*Math.cos(a),y+R*Math.sin(a))}ctx.closePath()};
+  const quadPath=i=>{ctx.beginPath();cube.quads[i].forEach(([x,y],k)=>k?ctx.lineTo(x*s,y*s):ctx.moveTo(x*s,y*s));ctx.closePath()};
+  const fillCell=(i,big)=>{if(cube){quadPath(i);ctx.fill();if(big){ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=1;ctx.stroke()}return}if(hex){hexPath(i,big?1.03:1);ctx.fill()}else{const b=big?.5:0;ctx.fillRect((i%W)*s,((i/W)|0)*s,s+b,s+b)}};
+  ctx.clearRect(0,0,cv.width,cv.height);
+  // l'animation n'avance que si le plateau est à l'écran (pas de menu ni de fenêtre par-dessus), à 30 i/s minimum
+  if(!screen&&!document.querySelector('.overlay.show')&&introEl<9)introEl+=Math.min(frameDt,.034);
+  const el=introEl,intro=!introDone(el);
+  // fond des cases du plateau
+  ctx.fillStyle=T.cell;
+  for(let i=0;i<W*H;i++)if(mask[i])fillCell(i,true);
+  // cube : le dessus un peu éclairé, les côtés dans l'ombre (effet de relief)
+  if(cube)for(let i=0;i<W*H;i++){const f=cube.face(i);ctx.fillStyle=f===0?'rgba(255,255,255,.07)':f===1?'rgba(0,0,0,.12)':'rgba(0,0,0,.24)';fillCell(i)}
+  // cases occupées (teinte)
+  VP.forEach((p,c)=>{ctx.fillStyle=rgba(COLORS[c],isDone(c)?.2:.1);for(const i of p)fillCell(i)});
+  // cases vides qui clignotent quand tout est relié mais que le plateau n'est pas plein
+  if(performance.now()<flashUntil){
+    const occ=new Set(paths.flat());ctx.fillStyle=`rgba(255,255,255,${.18+.16*Math.sin(t*9)})`;
+    for(let i=0;i<W*H;i++)if(mask[i]&&!occ.has(i))fillCell(i);
+  }
+  // grille + contour épais de la forme
+  const thin=Math.max(1,s*.025),thick=Math.max(2,s*.06);
+  // hexagones : côté k (0 = en haut à droite, puis dans le sens des aiguilles d'une montre) -> case voisine ou -1
+  const hexNb=(i,k)=>{const x=i%W,y=(i/W)|0,o=y&1,d=[[o,-1],[1,0],[o,1],[o-1,1],[-1,0],[o-1,-1]][k],X=x+d[0],Y=y+d[1];
+    return X>=0&&X<W&&Y>=0&&Y<H&&mask[Y*W+X]?Y*W+X:-1};
+  if(cube){
+    ctx.strokeStyle=T.grid;ctx.lineWidth=thin;ctx.lineJoin='round';
+    for(let i=0;i<W*H;i++){quadPath(i);ctx.stroke()}
+    ctx.strokeStyle=T.edge;ctx.lineWidth=thick;
+    for(const f of cube.faces){ctx.beginPath();f.forEach(([x,y],k)=>k?ctx.lineTo(x*s,y*s):ctx.moveTo(x*s,y*s));ctx.closePath();ctx.stroke()}
+  }
+  else if(hex)for(let pass=0;pass<2;pass++){
+    ctx.strokeStyle=pass?T.edge:T.grid;ctx.lineWidth=pass?thick:thin;ctx.lineCap='round';ctx.beginPath();
+    for(let i=0;i<W*H;i++){if(!mask[i])continue;const[cx,cy]=cc(i),R=s*HR;
+      for(let k=0;k<6;k++){const j=hexNb(i,k);if(pass!==(j>=0?0:1)||(j>=0&&j<i))continue;
+        const a1=Math.PI/3*k-Math.PI/2,a2=a1+Math.PI/3;ctx.moveTo(cx+R*Math.cos(a1),cy+R*Math.sin(a1));ctx.lineTo(cx+R*Math.cos(a2),cy+R*Math.sin(a2))}}
+    ctx.stroke();
+  }
+  else for(let pass=0;pass<2;pass++){
+    ctx.strokeStyle=pass?T.edge:T.grid;
+    ctx.lineWidth=pass?thick:thin;ctx.lineCap='round';ctx.beginPath();
+    for(let i=0;i<W*H;i++){
+      if(!mask[i])continue;
+      const x=i%W,y=(i/W)|0,X=x*s,Y=y*s;
+      const edge=(inside,x1,y1,x2,y2)=>{if(pass!==(inside?0:1))return;ctx.moveTo(x1,y1);ctx.lineTo(x2,y2)};
+      // un bord avec un passage est « ouvert » : trait fin au lieu du contour épais
+      edge(y>0&&mask[i-W]||warpSide(i,'t'),X,Y,X+s,Y);
+      edge(x>0&&mask[i-1]||warpSide(i,'l'),X,Y,X,Y+s);
+      if(!(x<W-1&&mask[i+1]))edge(warpSide(i,'r'),X+s,Y,X+s,Y+s);
+      if(!(y<H-1&&mask[i+W]))edge(warpSide(i,'b'),X,Y+s,X+s,Y+s);
+    }
+    ctx.stroke();
+  }
+  if(walls.size){   // murs : traits épais et lumineux sur les bords des cases
+    ctx.strokeStyle='#fff';ctx.shadowColor=T.edge;ctx.shadowBlur=s*.28;ctx.lineWidth=Math.max(3,s*.12);ctx.lineCap='round';ctx.beginPath();
+    for(const k of walls){const a=(k/1000)|0,b=k%1000,x=a%W,y=(a/W)|0;
+      if(b===a+1){ctx.moveTo((x+1)*s,y*s+s*.07);ctx.lineTo((x+1)*s,(y+1)*s-s*.07)}else{ctx.moveTo(x*s+s*.07,(y+1)*s);ctx.lineTo((x+1)*s-s*.07,(y+1)*s)}}
+    ctx.stroke();ctx.shadowBlur=0;
+  }
+  // passages : une petite flèche sur chaque bord ouvert, qui montre qu'on ressort de l'autre côté
+  if(warps.size){
+    ctx.fillStyle=T.edge;
+    for(const k of warps){for(const i of[(k/1000)|0,k%1000]){
+      const x=i%W,y=(i/W)|0,[cx,cy]=cc(i),a=s*.13;let dx=0,dy=0;
+      if(warpSide(i,'l'))dx=-1;else if(warpSide(i,'r'))dx=1;else if(warpSide(i,'t'))dy=-1;else dy=1;
+      const ex=cx+dx*s*.44,ey=cy+dy*s*.44;   // pointe de la flèche, contre le bord
+      ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-dx*a*1.3-dy*a,ey-dy*a*1.3-dx*a);ctx.lineTo(ex-dx*a*1.3+dy*a,ey-dy*a*1.3+dx*a);ctx.closePath();ctx.fill();
+    }}
+  }
+  // ponts : un cadre arrondi dans la case
+  if(bridges.size){
+    ctx.strokeStyle=T.edge;ctx.lineWidth=Math.max(1.5,s*.05);
+    for(const b of bridges){const X=(b%W)*s,Y=((b/W)|0)*s;ctx.beginPath();ctx.roundRect(X+s*.1,Y+s*.1,s*.8,s*.8,s*.18);ctx.stroke()}
+  }
+  // câbles / rayons
+  ctx.lineCap='round';ctx.lineJoin='round';
+  VP.forEach((p,c)=>{
+    if(p.length<2)return;
+    const col=COLORS[c],on=litV(c);
+    // tracé du fil ; à un passage, le trait va jusqu'au bord puis repart du bord opposé
+    const trace=()=>{ctx.beginPath();p.forEach((i,k)=>{const[x,y]=cc(i);if(!k){ctx.moveTo(x,y);return}
+      const q=p[k-1];
+      if(cube&&cube.face(q)!==cube.face(i)){const[mx,my]=cube.mid(q,i);ctx.lineTo(mx*s,my*s)}   // le fil passe par l'arête
+      if(warps.size&&!gridAdj(q,i)){const[qx,qy]=cc(q),hz=((q/W)|0)===((i/W)|0),dx=hz?(q%W===W-1?1:-1):0,dy=hz?0:(((q/W)|0)===H-1?1:-1);
+        ctx.lineTo(qx+dx*s*.5,qy+dy*s*.5);ctx.moveTo(x-dx*s*.5,y-dy*s*.5)}
+      ctx.lineTo(x,y)})};
+    if(laser){
+      const pulse=on?.85+.15*Math.sin(t*7+c):.7;
+      ctx.globalCompositeOperation='lighter';
+      ctx.strokeStyle=rgba(col,.13*pulse);ctx.lineWidth=s*.66;trace();ctx.stroke();   // grand halo
+      ctx.strokeStyle=rgba(col,.38*pulse);ctx.lineWidth=s*.36;trace();ctx.stroke();   // halo
+      ctx.shadowColor=col;ctx.shadowBlur=s*.5;
+      ctx.strokeStyle=col;ctx.lineWidth=s*.19;trace();ctx.stroke();                   // rayon
+      ctx.shadowBlur=0;ctx.globalCompositeOperation='source-over';
+      ctx.strokeStyle=on?'#fff':'rgba(255,255,255,.8)';ctx.lineWidth=s*.07;trace();ctx.stroke(); // cœur blanc
+      spawnSparks(p,col,on);
+    }else if(T.style==='dots'){
+      ctx.strokeStyle=col;ctx.lineWidth=s*.3;trace();ctx.stroke();
+    }else{
+      ctx.strokeStyle=shade(col,-.5);ctx.lineWidth=s*.34;trace();ctx.stroke();   // gaine sombre
+      ctx.strokeStyle=col;ctx.lineWidth=s*.25;trace();ctx.stroke();              // câble
+      ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=s*.06;trace();ctx.stroke(); // reflet
+      if(on){ // le courant passe : petits traits blancs qui avancent
+        ctx.setLineDash([s*.14,s*.55]);ctx.lineDashOffset=-t*s*1.6;
+        ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=s*.08;trace();ctx.stroke();ctx.setLineDash([]);
+      }
+    }
+  });
+  // ponts : le fil horizontal passe « par-dessus » (on le redessine avec un liseré sombre)
+  if(bridges.size)for(const b of bridges){
+    const c=VP.findIndex(p=>p.includes(b)&&oriAt(p,b)==='h');if(c<0)continue;
+    const[x,y]=cc(b);ctx.lineCap='butt';
+    ctx.strokeStyle=T.cell;ctx.lineWidth=s*.46;ctx.beginPath();ctx.moveTo(x-s*.32,y);ctx.lineTo(x+s*.32,y);ctx.stroke();
+    ctx.strokeStyle=COLORS[c];ctx.lineWidth=laser?s*.19:T.style==='dots'?s*.3:s*.25;ctx.beginPath();ctx.moveTo(x-s*.5,y);ctx.lineTo(x+s*.5,y);ctx.stroke();
+    ctx.lineCap='round';
+  }
+  // départs et arrivées (le dernier point de la solution = ampoule / cristal)
+  dots.forEach((c,i)=>{
+    if(c<0)return;
+    // pendant qu'on trace une couleur : ses deux bouts brillent fort, les autres s'effacent un peu
+    const hot=active===c,[x,y]=cc(i),col=COLORS[c],on=litV(c)||hot,target=sol[c][sol[c].length-1]===i;
+    const plain=T.style==='dots';
+    // chute du point au début du niveau (avec ou sans ombre selon le réglage)
+    const dr=intro?dropState(i,el):{h:0,sh:0};
+    if(!dr)return;
+    if(dr.sh>0||dr.wait){
+      // l'ombre grandit et fonce à mesure que le point approche du sol, puis s'efface une fois posé
+      // (fond sombre : ombre noire bien marquée + léger reflet de la couleur du point pour qu'elle se voie)
+      if(dropShadow()){const g=dr.wait?clamp01(1+dr.u/.6)*.4:1-dr.h*.6,a=dr.wait?g:g*dr.sh;
+        ctx.beginPath();ctx.ellipse(x,y+s*.18,s*.34*g,s*.12*g,0,0,7);
+        ctx.fillStyle=`rgba(0,0,0,${.85*a})`;ctx.fill();ctx.fillStyle=rgba(col,.28*a);ctx.fill()}
+      if(dr.wait)return;
+    }
+    ctx.save();ctx.translate(0,-dr.h*s*2.2);
+    ctx.globalAlpha=!plain&&active>=0&&!hot?.45:1;
+    if(hot&&!plain)halo(x,y,s*(1.05+.14*Math.sin(t*9)),col,.9);
+    // thème Ronds : seul le rond d'en face (celui à atteindre) grossit et rétrécit un peu
+    if(plain)drawDot(x,y,s,col,hot&&i!==paths[active][0]?1+.13*Math.sin(t*8):1);
+    else if(laser)target?drawCrystal(x,y,s,col,on,t):drawEmitter(x,y,s,col,on,t);
+    else target?drawBulb(x,y,s,col,on,t):drawPlug(x,y,s,col);
+    if(save.sym){ctx.font=`900 ${s*.36}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+      ctx.lineWidth=s*.1;ctx.strokeStyle='rgba(0,0,12,.92)';ctx.strokeText(c+1,x,y+s*.02);ctx.fillStyle='#fff';ctx.fillText(c+1,x,y+s*.02)}
+    ctx.restore();
+  });
+  ctx.globalAlpha=1;
+  prisms.forEach(pz=>{const[x,y]=cc(pz.cell),dr=intro?dropState(pz.cell,el):{h:0,sh:0};
+    if(!dr||dr.wait)return;ctx.save();ctx.translate(0,-dr.h*s*2.2);drawPrism(x,y,s,pz,t);ctx.restore()});
+  if(laser)drawSparks(s);
+  // halo sous le doigt
+  if(active>=0&&finger){
+    const r=cv.getBoundingClientRect(),k=cv.width/r.width;
+    ctx.fillStyle=rgba(COLORS[active],.3);ctx.beginPath();
+    ctx.arc((finger.clientX-r.left)*k,(finger.clientY-r.top)*k,s*.75,0,7);ctx.fill();
+  }
+  // tutoriel : un doigt fantôme montre le chemin de la prochaine liaison
+  if(tuto&&active<0&&!won){
+    const c=sol.findIndex((_,i)=>!isDone(i));
+    if(c>=0){
+      const p=sol[c],u=(t*2.4)%(p.length+1.5),i=Math.min(p.length-1,Math.floor(u)),f=i>=p.length-1?0:u-i;
+      const[a,b]=cc(p[i]),[a2,b2]=cc(p[Math.min(p.length-1,i+1)]),gx=a+(a2-a)*f,gy=b+(b2-b)*f;
+      ctx.strokeStyle=rgba(COLORS[c],.5);ctx.lineWidth=s*.18;ctx.beginPath();
+      for(let k=0;k<=i;k++){const[x,y]=cc(p[k]);k?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+      ctx.lineTo(gx,gy);ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(gx,gy,s*.2,0,7);ctx.fill();
+      ctx.font=`${s*.7}px system-ui`;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('👆',gx+s*.08,gy+s*.02);
+    }
+  }
+  updateHud(laser);
+}
+// animation (lumières qui pulsent, courant qui circule)
+(function loop(){draw();requestAnimationFrame(loop)})();
+
+
+function resize(){
+  const w=$('#wrap'),st=$('#stats');st.style.marginTop='0px';
+  const bw=boardW(),bh=boardH(),cell=Math.floor(Math.min((w.clientWidth-6)/bw,(w.clientHeight-6)/bh));
+  const dpr=window.devicePixelRatio||1;
+  cv.style.width=Math.round(cell*bw)+'px';cv.style.height=Math.round(cell*bh)+'px';
+  cv.width=Math.round(cell*bw*dpr);cv.height=Math.round(cell*bh*dpr);
+  st.style.marginTop=Math.max(0,Math.floor((w.clientHeight-cell*bh)/2))+'px';
+  draw();
+}
+addEventListener('resize',()=>pack&&resize());
+
+// ---------- Boutons ----------
+let toastT;
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2600)}
+
+function go(d){
+  if(mode==='weekly'){const n=level+d;if(n>=0&&n<WEEK_N)startWeekly(n);else{backToNormal();nav('defis')}return}
+  if(mode!=='normal'){backToNormal();return}
+  let i=PACKS.indexOf(pack),l=level+d;
+  if(l>=PER_PACK){
+    if(i===PACKS.length-1)return;
+    if(!shapeOpen(PACKS[i+1].shape)){toast(`🔒 ${PACKS[i+1].shape} : il te faut ${UNLOCK[PACKS[i+1].shape]} ⭐ (tu en as ${totalStars()})`);return}
+    l=0;i++;
+  }
+  if(l<0){if(i===0)return;i--;l=PER_PACK-1}
+  load(PACKS[i],l);
+}
+$('#btnNext').onclick=()=>go(1);
+$('#btnPrev').onclick=()=>go(-1);
+// Retour en arrière : annule le dernier geste (et fait perdre la couronne, comme couper un fil)
+$('#btnUndo').onclick=()=>{
+  if(won||active>=0)return;
+  if(!hist.length){toast('Rien à annuler');return}
+  paths=hist.pop();lastColor=-1;flashUntil=0;spoil();
+};
+$('#btnReset').onclick=()=>{
+  if(mode==='chrono'&&chrono&&chrono.over)return;
+  // nouvel essai : tout est effacé et la couronne redevient possible
+  paths=paths.map(()=>[]);hist=[];drawOrder=[];replay=null;moves=0;lastColor=-1;won=false;hintsUsed=0;flashUntil=0;crownOk=mode==='normal';
+};
+$('#btnHint').onclick=()=>{
+  if(won)return;
+  if(mode==='chrono'){toast('Pas d\'indice en mode chrono ⏱');return}
+  if(save.hints<=0){sfx.bad();toast(`Plus d'indice ! Tu en gagnes 1 avec le défi du jour, et 1 tous les ${HINT_EVERY} niveaux réussis.`);return}
+  // premier fil qui n'est pas exactement comme la solution
+  const same=(a,b)=>a.join()===b.join()||a.join()===b.slice().reverse().join();
+  const c=sol.findIndex((s,i)=>!same(paths[i],s));
+  if(c<0)return;
+  save.hints--;persist();hintsUsed++;spoil();
+  hist.push(paths.map(p=>p.slice()));drawOrder=drawOrder.filter(x=>x!==c);drawOrder.push(c);
+  snap=paths.map(p=>p.slice());active=c;setActive(sol[c].slice());active=-1;snap=null;
+  lastColor=-1;sfx.link();toast('Indice : une liaison a été placée ✨');check();
+};
+
+// ---------- Écrans ----------
+const SCREENS=['home','modes','levels','shop','themesS','defis','settings'];
+const RENDER={home:renderHome,modes:renderModes,levels:renderLevels,shop:renderShop,themesS:renderThemes,defis:renderDefis,settings:renderSettings};
+let screen=null;const ret={};
+function show(id){
+  screen=id||null;document.body.classList.toggle('home',id==='home');
+  SCREENS.forEach(s=>$('#'+s).classList.toggle('show',s===id));
+  $('#pause').classList.remove('show');
+  $('#app').style.visibility=id?'hidden':'visible';
+  if(RENDER[id])RENDER[id]();
+}
+function nav(id){ret[id]=screen;show(id)}       // ouvre un écran en retenant d'où on vient
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(ret[screen]||null));
+
+// accueil : profil du joueur + « Continuer » qui relance directement le dernier niveau joué
+function renderHome(){
+  const xp=playerXp(),lv=playerLvl(),inLv=xp-(lv-1)*XP_LEVEL;
+  $('#hProf').innerHTML=`<div class="l"><span>Joueur niveau ${lv}</span><small>${inLv} / ${XP_LEVEL} XP</small></div>
+    <div class="xp"><i style="width:${inLv/XP_LEVEL*100}%"></i></div>
+    <div class="l"><small>⭐ ${totalStars()}  ·  👑 ${totalCrowns()}  ·  🔥 série ${streakNow()}</small><small>💡 ${save.hints}</small></div>`;
+  const last=save.last&&packById(save.last.p),c=$('#hCont');
+  c.style.display=last&&!tuto?'':'none';
+  if(last){
+    // le niveau suivant si le dernier joué est réussi (et le pack suivant au bout du pack, s'il est débloqué)
+    let pk=last,l=Math.min(PER_PACK-1,save.last.l||0);
+    if(save.done[pk.id+'-'+l]){const nx=PACKS[PACKS.indexOf(pk)+1];
+      if(l<PER_PACK-1)l++;else if(nx&&shapeOpen(nx.shape)){pk=nx;l=0}}
+    c.innerHTML=`Continuer<small>Niveau ${l+1} · ${pk.shape} ${pk.label}</small>`;
+    c.onclick=()=>{chrono=null;load(pk,l);show(null)}}
+  $('#hPlay').className=last&&!tuto?'pill':'pill main';
+  $('#hPlay').lastChild.textContent=last&&!tuto?'Niveaux':'Jouer';
+}
+// Jouer ouvre toujours la page de tous les niveaux (même avant le tutoriel :
+// le doigt guide s'affiche sur le premier niveau lancé).
+$('#hPlay').onclick=()=>nav('modes');
+$('#hShop').onclick=()=>nav('shop');
+$('#hDefis').onclick=()=>nav('defis');
+$('#hSettings').onclick=()=>nav('settings');
+// en jeu
+$('#btnSettings').onclick=()=>nav('settings');
+// retour : jeu -> choix des niveaux du pack en cours -> (← encore) choix des puzzles -> accueil
+$('#btnBack').onclick=()=>{if(mode!=='normal')backToNormal();tabGroup=groupOf(pack.shape);tabPack=pack;ret.levels='modes';if(!ret.modes)ret.modes='home';show('levels')};
+$('#pResume').onclick=()=>$('#pause').classList.remove('show');
+$('#pLevels').onclick=()=>{if(mode!=='normal')backToNormal();tabGroup=groupOf(pack.shape);tabPack=pack;nav('levels')};
+$('#pHome').onclick=()=>{if(mode!=='normal')backToNormal();show('home')};
+
+// ---------- Sélection des niveaux ----------
+const GROUPS=[['Carré','▦'],['Rectangle','▭'],['Spécial','★'],['Fusion','🔺'],['Défusion','⬡']];
+const groupOf=sh=>['Carré','Rectangle','Fusion','Défusion'].includes(sh)?sh:'Spécial';
+let tabGroup,tabPack;
+// Petit dessin de la forme du plateau, pour la carte de chaque monde
+function shapeIcon(sh){
+  const pk=PACKS.filter(p=>p.shape===sh)[1],c=document.createElement('canvas');c.width=c.height=92;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.strokeStyle='#fff';x.lineJoin='round';
+  if(pk.variant==='fusion'){x.lineWidth=7;x.beginPath();x.moveTo(46,12);x.lineTo(82,76);x.lineTo(10,76);x.closePath();x.stroke();x.beginPath();x.arc(46,56,8,0,7);x.fill()}
+  else if(pk.variant==='walls'){x.lineWidth=5;x.strokeRect(10,10,72,72);x.lineWidth=9;x.lineCap='round';x.beginPath();x.moveTo(34,10);x.lineTo(34,46);x.moveTo(58,82);x.lineTo(58,46);x.lineTo(82,46);x.stroke()}
+  else if(pk.variant==='relay'){x.lineWidth=7;x.beginPath();x.arc(46,46,30,0,7);x.stroke();x.beginPath();x.arc(46,46,30,Math.PI,0);x.closePath();x.fill();x.fillStyle='#15134f';x.beginPath();x.moveTo(46,34);x.lineTo(57,46);x.lineTo(46,58);x.lineTo(35,46);x.closePath();x.fill()}
+  else if(pk.variant){x.lineWidth=7;x.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;k?x.lineTo(46+36*Math.cos(a),46+36*Math.sin(a)):x.moveTo(46+36*Math.cos(a),46+36*Math.sin(a))}x.closePath();x.stroke();x.beginPath();x.arc(46,46,9,0,7);x.fill()}
+  else{const n=Math.max(pk.W,pk.H),u=84/n,ox=(92-pk.W*u)/2,oy=(92-pk.H*u)/2;
+    for(let j=0;j<pk.H;j++)for(let i=0;i<pk.W;i++)if(!pk.fn||pk.fn(i,j,pk.W,pk.H))x.fillRect(ox+i*u+1,oy+j*u+1,u-2,u-2)}
+  return c;
+}
+const doneIn=pk=>{let n=0;for(let l=0;l<PER_PACK;l++)if(save.done[pk.id+'-'+l])n++;return n};
+// Écran « Modes de jeu » : une carte par type de plateau ; on choisit le mode, puis on voit ses niveaux
+// Page « Niveaux » (bouton Jouer) : comme chez la concurrence, TOUS les modes et TOUTES les tailles
+// sur une seule page qui défile. Un bloc par mode (Carré, Rond, Fusion...), une ligne par taille.
+// Toucher une ligne ouvre directement les 30 niveaux de cette taille.
+const MODE_COL=['#ff4d6d','#ff8a2a','#ffd23d','#38e07b','#3fd0ff','#3f8cff','#a45cff','#ff5cd2','#ff6b9a','#7f8cff'];
+function renderModes(){
+  const L=$('#modesL');L.innerHTML='';let lastCat='';
+  SHAPES.forEach((sh,si)=>{
+    // titre de catégorie (Classiques, Séries, Formes...) avant le premier pack de chaque catégorie
+    const cat=catOf(sh);if(cat!==lastCat){lastCat=cat;const t=document.createElement('div');t.className='cat';t.textContent=cat;L.append(t)}
+    const packs=PACKS.filter(p=>p.shape===sh),open=shapeOpen(sh),n=packs.reduce((a,p)=>a+doneIn(p),0),tot=packs.length*PER_PACK;
+    const box=document.createElement('div'),col=MODE_COL[si%MODE_COL.length];
+    box.className='panel mode'+(open?'':' lock');box.style.setProperty('--mc',col);box.style.setProperty('--mc2',col);
+    const h=document.createElement('h3');   // plus d'icône de forme (demande du 28/11) : juste le nom et le compteur
+    h.insertAdjacentHTML('beforeend',`<span>${sh}</span><small>${open?n+' / '+tot:'🔒 '+UNLOCK[sh]+' ⭐'}</small>`);
+    box.append(h);
+    packs.forEach(pk=>{
+      const d=doneIn(pk),b=document.createElement('button');
+      b.className='row'+(pack===pk&&mode==='normal'?' cur':'');
+      b.innerHTML=`<span class="nm">${pk.label}</span><span class="bar"><i style="width:${d/PER_PACK*100}%"></i></span><span class="ct">${d} / ${PER_PACK}</span><span class="ic">${packCrown(pk)?'👑':d===PER_PACK?'★':''}</span>`;
+      b.onclick=()=>{if(!open){toast(`🔒 ${sh} : il te faut ${UNLOCK[sh]} ⭐ (tu en as ${totalStars()})`);return}tabPack=pk;nav('levels')};
+      box.append(b);
+    });
+    L.append(box);
+  });
+  $('#totals2').textContent=`⭐ Total : ${totalStars()} ⭐   ·   👑 ${totalCrowns()}`;
+}
+function renderLevels(){
+  $('#levels h2').textContent=tabPack.shape;
+  const needMsg=sh=>`🔒 ${sh} : il te faut ${UNLOCK[sh]} ⭐ (tu en as ${totalStars()})`,cur=tabPack.shape;
+  // 1) les mondes (un par type de plateau), en carrousel
+  const W0=$('#shapes'),keep=W0.scrollLeft;W0.innerHTML='';let onBtn=null;
+  SHAPES.forEach(sh=>{
+    const packs=PACKS.filter(p=>p.shape===sh),open=shapeOpen(sh),b=document.createElement('button'),n=packs.reduce((a,p)=>a+doneIn(p),0),tot=packs.length*PER_PACK;
+    b.className=(sh===cur?'on':'')+(open?'':' lock');
+    b.insertAdjacentHTML('beforeend',`${sh}<small>${open?n+' / '+tot:'🔒 '+UNLOCK[sh]+' ⭐'}</small><span class="bar"><i style="width:${n/tot*100}%"></i></span>`);
+    b.onclick=()=>{if(!open){toast(needMsg(sh));return}tabPack=packs.find(p=>doneIn(p)<PER_PACK)||packs[0];renderLevels()};
+    if(sh===cur)onBtn=b;W0.append(b);
+  });
+  W0.scrollLeft=keep;if(onBtn&&(onBtn.offsetLeft<W0.scrollLeft||onBtn.offsetLeft+onBtn.offsetWidth>W0.scrollLeft+W0.clientWidth))W0.scrollLeft=onBtn.offsetLeft-W0.clientWidth/2+onBtn.offsetWidth/2;
+  // 2) les tailles du monde choisi
+  const packs=PACKS.filter(p=>p.shape===cur),box=$('#grid');
+  const center=pg=>pg.offsetLeft-(box.clientWidth-pg.offsetWidth)/2;
+  const renderSizes=()=>{
+    $('#sizes').innerHTML='';
+    packs.forEach((p,i)=>{
+      const b=document.createElement('button');b.innerHTML=`${packCrown(p)?'👑 ':''}${p.label}<small>${doneIn(p)} / ${PER_PACK}</small>`;
+      if(p===tabPack)b.className='on';
+      b.onclick=()=>{tabPack=p;renderSizes();box.scrollTo({left:center(box.children[i]),behavior:'smooth'})};$('#sizes').append(b)});
+  };
+  renderSizes();
+  // 3) les niveaux : une page par taille, à faire glisser. Les pages voisines dépassent sur les bords de l'écran.
+  //    Chaque page est un chemin en zigzag de ronds reliés par un rayon.
+  const rows=PER_PACK/5,pos=l=>{const r=(l/5)|0,c=l%5;return[r%2?4-c:c,r]};
+  const pts=(a,b)=>{let t='';for(let l=a;l<=b;l++){const[c,r]=pos(l);t+=(c+.5)+','+(r+.5)+' '}return t};
+  box.innerHTML='';box.onscroll=null;
+  packs.forEach(pk=>{
+    const pg=document.createElement('div');pg.className='path panel';    let reach=-1;while(reach+1<PER_PACK&&save.done[pk.id+'-'+(reach+1)])reach++;
+    pg.innerHTML=`<svg viewBox="0 0 5 ${rows}" preserveAspectRatio="none"><polyline points="${pts(0,PER_PACK-1)}"/>${reach>0?`<polyline class="gold" points="${pts(0,reach)}"/>`:''}</svg>`;
+    for(let l=0;l<PER_PACK;l++){
+      const b=document.createElement('button'),d=save.done[pk.id+'-'+l],n=d?d.stars||0:0,[c,r]=pos(l);
+      b.style.gridColumn=c+1;b.style.gridRow=r+1;
+      b.innerHTML=`<b>${l+1}<small><u>${'★'.repeat(n)}</u>${'★'.repeat(3-n)}</small></b>`;
+      b.className=(d?'done':'')+(d&&d.crown?' crown':'')+(mode==='normal'&&pk===pack&&l===level?' cur':'');
+      b.onclick=()=>{chrono=null;load(pk,l);show(null)};
+      pg.append(b);
+    }
+    box.append(pg);
+  });
+  box.scrollLeft=center(box.children[packs.indexOf(tabPack)]);
+  // quand on fait glisser, la taille affichée au centre devient la taille choisie
+  let st=null;
+  box.onscroll=()=>{clearTimeout(st);st=setTimeout(()=>{
+    const mid=box.scrollLeft+box.clientWidth/2;let best=0,bd=1e9;
+    [...box.children].forEach((pg,i)=>{const d=Math.abs(pg.offsetLeft+pg.offsetWidth/2-mid);if(d<bd){bd=d;best=i}});
+    if(packs[best]!==tabPack){tabPack=packs[best];renderSizes()}
+  },90)};
+  $('#totals').textContent=`⭐ Total : ${totalStars()} ⭐   ·   👑 ${totalCrowns()}`;
+}
+
+// ---------- Boutique (vitrine : les achats seront branchés dans la version Google Play) ----------
+function card(ic,title,text,btn,cls,fn){
+  const d=document.createElement('div');d.className='panel card';
+  d.innerHTML=`<div class="ic">${ic}</div><div class="tx"><b>${title}</b><span>${text}</span></div>`;
+  if(btn){const b=document.createElement('button');b.className='buy '+(cls||'');b.textContent=btn;b.onclick=fn;d.append(b)}
+  return d;
+}
+function renderShop(){
+  const soon=()=>toast('Bientôt disponible dans la version Google Play 🛒');
+  const L=$('#shopL');L.innerHTML='';
+  const best=card('🎁','Pack complet','Sans publicité + thèmes premium + indices illimités','4,99 €','',soon);best.classList.add('best');
+  L.append(
+    best,
+    card('💡','5 indices','Pour un niveau bloquant','0,99 €','',soon),
+    card('💡','20 indices','Le lot malin','2,99 €','',soon),
+    card('✨','Indices illimités','Ne bloquez plus jamais !','4,99 €','',soon),
+    card('🚫','Sans publicité','Jouez sans interruption','2,99 €','',soon),
+    card('💎','Thèmes Premium','Cristaux et lasers uniques','1,99 €','',soon),
+    card('🎨','Voir les thèmes',`${THEMES.length} styles à essayer`,'Ouvrir','alt',()=>nav('themesS')),
+  );
+}
+
+// ---------- Thèmes ----------
+// Vignette d'un thème : un mini plateau 3×3 dessiné dans le style réel du thème
+function themeThumb(t){
+  const S=132,c=document.createElement('canvas');c.width=c.height=S;
+  const x=c.getContext('2d'),m=7,u=(S-2*m)/3,P=(i,j)=>[m+(i+.5)*u,m+(j+.5)*u];
+  const g=x.createLinearGradient(0,0,S,S);g.addColorStop(0,t.bg1);g.addColorStop(1,t.bg2);x.fillStyle=g;x.fillRect(0,0,S,S);
+  x.fillStyle=t.cell;x.fillRect(m,m,S-2*m,S-2*m);
+  x.strokeStyle=t.grid;x.lineWidth=2;x.beginPath();for(let k=1;k<3;k++){x.moveTo(m+k*u,m);x.lineTo(m+k*u,S-m);x.moveTo(m,m+k*u);x.lineTo(S-m,m+k*u)}x.stroke();
+  x.strokeStyle=t.edge;x.lineWidth=4;x.strokeRect(m,m,S-2*m,S-2*m);
+  const laser=t.style==='lasers',cols=laser?[t.a,t.b]:t.style==='dots'?['#ff3b3b','#2f6bff']:['#ff3b3b','#ffdc00'];
+  const routes=[[[0,0],[0,2],[2,2]],[[1,0],[2,0],[2,1]]];
+  x.lineCap='round';x.lineJoin='round';
+  routes.forEach((r,n)=>{
+    const col=cols[n],tr=()=>{x.beginPath();r.forEach((q,k)=>{const[a,b]=P(q[0],q[1]);k?x.lineTo(a,b):x.moveTo(a,b)})};
+    const[sx,sy]=P(r[0][0],r[0][1]),[ex,ey]=P(r[2][0],r[2][1]);
+    if(laser){
+      x.shadowColor=col;x.shadowBlur=14;x.strokeStyle=col;x.lineWidth=9;tr();x.stroke();x.shadowBlur=0;
+      x.strokeStyle='#fff';x.lineWidth=3;tr();x.stroke();
+      x.fillStyle=t.cell;x.strokeStyle=col;x.lineWidth=5;x.beginPath();x.arc(sx,sy,11,0,7);x.fill();x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(sx,sy,4,0,7);x.fill();
+      x.fillStyle=col;x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.moveTo(ex,ey-16);x.lineTo(ex+11,ey-2);x.lineTo(ex,ey+16);x.lineTo(ex-11,ey-2);x.closePath();x.fill();x.stroke();
+    }else if(t.style==='dots'){
+      x.strokeStyle=col;x.lineWidth=12;tr();x.stroke();
+      x.fillStyle=col;for(const[a,b]of[[sx,sy],[ex,ey]]){x.beginPath();x.arc(a,b,14,0,7);x.fill()}
+    }else{
+      x.strokeStyle=shade(col,-.5);x.lineWidth=14;tr();x.stroke();x.strokeStyle=col;x.lineWidth=10;tr();x.stroke();
+      x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=2.5;tr();x.stroke();
+      x.fillStyle='#e9edf5';x.fillRect(sx-12,sy-12,24,24);x.fillStyle=col;x.beginPath();x.arc(sx,sy,8,0,7);x.fill();
+      x.fillStyle='#9aa1b3';x.fillRect(ex-5,ey+6,10,9);x.fillStyle=shade(col,.45);x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.arc(ex,ey-3,11,0,7);x.fill();x.stroke();
+    }
+  });
+  return c;
+}
+function renderThemes(){
+  const box=$('#tiles');box.innerHTML='';
+  THEMES.forEach(t=>{
+    const b=document.createElement('button');if(t.id===theme)b.className='on';
+    b.append(themeThumb(t),(locked(t)?'🔒 ':'')+t.name);
+    b.onclick=()=>{if(locked(t)){toast('Thème premium — bientôt disponible 🔒');return}theme=t.id;save.theme=t.id;persist();applyTheme();renderThemes()};
+    box.append(b);
+  });
+  renderCb();
+}
+// ---------- Daltonisme ----------
+const CB=[['none','Vue normale','toutes les couleurs'],['deutan','Deutéranopie','vert mal perçu'],['protan','Protanopie','rouge mal perçu'],['tritan','Tritanopie','bleu et jaune mal perçus'],['achro','Achromatopsie','aucune couleur']];
+function setCb(m,sym){
+  if(m){save.cb=m;if(m!=='none')save.sym=true}
+  if(sym!=null)save.sym=sym;
+  persist();if(sol){COLORS=pickColors(sol.length,curSeed,curFixed);sparks=[];renderRecipe()}
+  renderCb();
+}
+function renderCb(){
+  const L=$('#cbL');L.innerHTML='';
+  const h=document.createElement('div');h.className='note';h.style.maxWidth='none';h.innerHTML='<b style="color:#fff;font-size:16px">Daltonisme</b>';
+  const box=document.createElement('div');box.className='tabs panel';box.style.flexWrap='wrap';
+  CB.forEach(([id,name,sub])=>{const b=document.createElement('button');b.style.flex='1 0 40%';b.style.whiteSpace='normal';if(save.cb===id)b.className='on';
+    b.innerHTML=`${name}<span style="font-size:11px;font-weight:400;opacity:.85">${sub}</span>`;b.onclick=()=>setCb(id);box.append(b)});
+  L.append(h,box,card('🔢','Numéros sur les lasers',save.sym?'Affichés : chaque paire a son numéro':'Masqués',save.sym?'Masquer':'Afficher','alt',()=>setCb(null,!save.sym)));
+}
+
+// ---------- Défis ----------
+function renderDefis(){
+  const L=$('#defisL');L.innerHTML='';
+  L.append(
+    card('📅','Défi du jour',`${save.daily.last===today()?'Réussi aujourd\'hui ✓':'Un nouveau puzzle chaque jour'} · série 🔥 ${streakNow()}`,'Jouer','',()=>{show(null);startDaily()}),
+    (()=>{const wk=weekState(),n=wk.done.length;
+      return card('📆','Défi de la semaine',`${weekPack().shape} · ${n} / ${WEEK_N} réussis · +${WEEK_REWARD} 💡 à la fin · jusqu'au dimanche ${weekEnd()}`,n>=WEEK_N?'Rejouer':'Jouer','',()=>{show(null);startWeekly()})})(),
+    card('⏱','Chrono',`Un maximum de niveaux en ${CHRONO_SECONDS/60} minutes · record ${save.best}`,'Jouer','',()=>{show(null);startChrono()}),
+    card('👑','Couronnes',`${totalCrowns()} gagnées — finis un niveau sans indice et sans rien annuler`),
+    card('⭐','Étoiles',`${totalStars()} gagnées — elles débloquent les nouvelles formes`),
+  );
+}
+
+// ---------- Paramètres ----------
+function renderSettings(){
+  const L=$('#setL');L.innerHTML='';
+  // une ligne simple : un nom à gauche, un bouton (ou une valeur) à droite
+  const row=(title,btn,fn,value)=>{
+    const d=document.createElement('div');d.className='panel srow';d.innerHTML=`<span>${title}</span>`;
+    if(btn){const b=document.createElement('button');b.className='buy alt';b.textContent=btn;b.onclick=fn;d.append(b)}
+    else if(value!=null)d.insertAdjacentHTML('beforeend',`<span>${value}</span>`);
+    return d;
+  };
+  // --- un seul cadre pour tout le son : couper, volume, son des liaisons ---
+  const snd=document.createElement('div');snd.className='panel sound';
+  snd.innerHTML=`<div class="line"><span>Sons</span><button class="buy alt" id="sndT">${save.sound?'Couper':'Activer'}</button></div>
+    <div class="line"><span>Volume</span><span id="volN">${Math.round(VOL()*100)} %</span></div>
+    <input type="range" min="0" max="100" step="5" value="${Math.round(VOL()*100)}">
+    <div class="line"><span>Son des liaisons</span></div>
+    <div class="tabs"></div>`;
+  snd.querySelector('#sndT').onclick=()=>{save.sound=!save.sound;persist();renderSettings();if(save.sound)sfx.link()};
+  const sl=snd.querySelector('input');
+  sl.oninput=()=>{save.vol=sl.value/100;$('#volN').textContent=sl.value+' %'};
+  sl.onchange=()=>{persist();sfx.link()};
+  sl.disabled=!save.sound;
+  const box=snd.querySelector('.tabs');
+  [5,0,1,2,3,4].forEach(i=>{const b=document.createElement('button');b.textContent=SOUNDS[i].name;if(sndId()===i)b.className='on';
+    b.onclick=()=>{save.snd=i;persist();if(!save.sound)toast('Les sons sont coupés : active-les juste au-dessus');sfx.pick();setTimeout(sfx.link,450);renderSettings()};box.append(b)});
+  L.append(
+    snd,
+    row('Thème','Changer',()=>nav('themesS')),
+    row('Daltonisme','Régler',()=>nav('themesS')),
+    row(`Ombre des points qui tombent : ${save.ombre?'oui':'non'}`,save.ombre?'Enlever':'Mettre',()=>{save.ombre=!save.ombre;persist();renderSettings()}),
+    row('Tutoriel','Revoir',()=>{tuto=true;chrono=null;load(PACKS[0],0);show(null)}),
+    row('Indices',null,null,save.hints),
+  );
+}
+
+// ---------- Étoiles de fin de niveau ----------
+// Étoile dorée dessinée en SVG (contour orange, dégradé or, reflet).
+const STAR_PTS='50,6 61.2,34.6 91.9,36.4 68.1,55.9 75.9,85.6 50,69 24.1,85.6 31.9,55.9 8.1,36.4 38.8,34.6';
+const STAR_SVG=`<svg viewBox="0 0 100 100"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7a8"/><stop offset=".45" stop-color="#ffd21f"/><stop offset="1" stop-color="#ff9a00"/></linearGradient></defs>
+<polygon points="${STAR_PTS}" fill="#b84e00" stroke="#b84e00" stroke-width="15" stroke-linejoin="round"/>
+<polygon points="${STAR_PTS}" fill="url(#sg)" stroke="url(#sg)" stroke-width="8" stroke-linejoin="round"/>
+<polygon points="${STAR_PTS}" fill="#fffbd0" opacity=".55" transform="translate(50 44) scale(.5) translate(-50 -50)"/>
+<ellipse cx="37" cy="31" rx="7" ry="3.6" fill="#fff" opacity=".85" transform="rotate(-32 37 31)"/></svg>`;
+// Ordre d'arrivée : gauche, droite, puis la grande étoile du centre en dernier.
+// Une étoile non gagnée est déjà là, en gris, sans animation.
+let starRun=0;
+function playStars(n){
+  const box=$('#winStars'),run=++starRun,order=[0,2,1];box.innerHTML='';
+  for(let i=0;i<3;i++){
+    const e=document.createElement('span'),rank=order.indexOf(i);e.innerHTML=STAR_SVG;e.className='st'+(rank<n?' on':'');
+    if(rank<n){const d=350+rank*520+(i===1?120:0);e.style.animationDelay=d+'ms';
+      if(i===1)setTimeout(()=>{if(run===starRun&&$('#win').classList.contains('show'))beep(1320,.35,'triangle',.12)},d+150)}   // son seulement pour la grande étoile du centre
+    box.append(e);
+  }
+}
+
+// Démonstration : ouvre l'écran de fin de niveau sans avoir à finir un niveau
+function starDemo(){
+  show(null);
+  showWin('Niveau terminé !',3,[],['Fermer',null],['Voir avec 2 étoiles',()=>setTimeout(()=>{$('#win').classList.add('show');playStars(2)},60)]);
+}
+if(location.hash==='#etoiles')setTimeout(starDemo,400);
+if(location.hash==='#cadeaux')setTimeout(()=>{show(null);showWin('Niveau terminé !',3,['🎁 5 niveaux réussis : +1 indice','🔓 Nouvelle forme débloquée : Rectangle !'],['Suivant',null],['Rester ici',null])},400);
+
+// Icône « pellicule » : un carré de négatif photo, avec ses perforations sur les côtés
+const FILM='<svg class="film" viewBox="0 0 30 26"><rect x="1" y="1" width="28" height="24" rx="3.5" fill="#fff"/><rect x="5" y="6.2" width="20" height="13.6" rx="1.8" fill="#15134f"/><polygon points="12.4,9.2 12.4,16.8 19,13" fill="#fff"/>'
+  +[4,9.4,14.8,20.2].map(x=>`<rect x="${x}" y="2.4" width="2.8" height="2.4" rx=".6" fill="#15134f"/><rect x="${x}" y="21.2" width="2.8" height="2.4" rx=".6" fill="#15134f"/>`).join('')+'</svg>';
+
+// ---------- Cadeaux : les bonus gagnés sortent de cadeaux à ouvrir ----------
+let giftRun=0;
+// Souffle qui monte (comme une carte qu'on retourne), puis carillon scintillant
+function sndReveal(){
+  if(!save.sound||VOL()<.02)return;
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    const t=ac.currentTime,d=.38,n=Math.ceil(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),ch=b.getChannelData(0);
+    for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;
+    const src=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;
+    fl.type='bandpass';fl.Q.value=1.4;fl.frequency.setValueAtTime(350,t);fl.frequency.exponentialRampToValueAtTime(4200,t+d);
+    g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.5*VOL(),t+d*.7);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    src.connect(fl);fl.connect(g);g.connect(ac.destination);src.start(t);
+  }catch(e){}
+  beep(95,.28,'sine',.3,.36);                                                     // petit « poum » grave
+  [1568,2093,2637,3136,4186].forEach((fq,k)=>beep(fq,.55,'sine',.07,.38+k*.055)); // carillon
+  [2349,3520].forEach((fq,k)=>beep(fq,.4,'triangle',.04,.62+k*.09));
+}
+// Une seule récompense : un cadeau. Plusieurs : un coffre qui les contient toutes.
+function showGifts(list){
+  const box=$('#gifts'),ok=$('#giftOk'),chest=list.length>1,src='img/'+(chest?'coffre':'cadeau')+'.webp';
+  const msgs=list.map(t=>t.replace(/\p{Extended_Pictographic}/gu,'').replace(/️/g,'').trim());
+  ok.style.visibility='hidden';$('#giftT').textContent=chest?'Touche le coffre !':'Touche le cadeau !';
+  let sp='';for(let i=0;i<12;i++){const a=i/12*6.283+Math.random()*.5,r=38+Math.random()*16;
+    sp+=`<i style="left:${50+Math.cos(a)*r}%;top:${50+Math.sin(a)*r}%;font-size:${12+Math.random()*16}px;animation-duration:${1.1+Math.random()*1.3}s;animation-delay:${-Math.random()*2}s">✦</i>`}
+  // deux images superposées : l'objet fermé, puis l'objet ouvert (moitié gauche = cadeau, moitié droite = coffre)
+  new Image().src='img/ouverts.webp';
+  box.innerHTML=`<div id="giftMsgs"></div>
+    <div class="prize ${chest?'chest':'gift1'}"><span class="glow"></span><img class="closed" src="${src}" alt=""><span class="opened"></span>${sp}<div class="pmsg"></div></div>`;
+  const p=box.querySelector('.prize'),m=p.querySelector('.pmsg'),run=++giftRun;
+  let k=0;
+  // les récompenses sortent une par une : chacune remplace la précédente
+  const next=()=>{
+    if(run!==giftRun)return;
+    m.classList.remove('in','out');void m.offsetWidth;m.innerHTML=msgs[k];m.classList.add('in');
+    if(k>0){const r=p.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height*.45)}   // des confettis à chaque nouvelle récompense
+    beep(1568+k*260,.3,'sine',.09);beep(2349+k*260,.3,'sine',.05,.07);
+    if(k<msgs.length-1)setTimeout(()=>{if(run!==giftRun)return;m.classList.add('out');setTimeout(()=>{k++;next()},380)},1750);
+    else setTimeout(()=>{if(run===giftRun)ok.style.visibility='visible'},750);
+  };
+  p.onclick=()=>{
+    if(p.classList.contains('shake')||p.classList.contains('open'))return;
+    p.classList.add('shake');sndReveal();$('#giftT').textContent='';
+    setTimeout(()=>{
+      p.classList.remove('shake');p.classList.add('open');
+      const r=p.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height*.45);
+      setTimeout(next,260);
+    },380);
+  };
+  ok.onclick=()=>{giftRun++;$('#giftS').classList.remove('show')};
+  $('#giftS').classList.add('show');
+}
+// Confettis : petits papiers de couleur qui jaillissent puis retombent
+let confParts=[],confOn=false;
+function confetti(x,y){
+  const cv=$('#confC'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#ff3b6b','#ffd23d','#3fa9ff','#38e07b','#b06bff','#ff8a2a','#ffffff'];
+  for(let i=0;i<90;i++){const a=Math.random()*6.283,v=3+Math.random()*10;
+    confParts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-7,w:5+Math.random()*7,h:3+Math.random()*5,col:cols[(Math.random()*cols.length)|0],rot:Math.random()*6,vr:(Math.random()-.5)*.5})}
+  if(confOn)return;confOn=true;
+  (function loop(){
+    c.clearRect(0,0,cv.width,cv.height);
+    for(const p of confParts){p.vy+=.32;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+      c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.fillStyle=p.col;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()}
+    confParts=confParts.filter(p=>p.y<cv.height+20);
+    if(confParts.length&&$('#giftS').classList.contains('show'))requestAnimationFrame(loop);else{confParts=[];confOn=false;c.clearRect(0,0,cv.width,cv.height)}
+  })();
+}
+
+// ---------- Publicité récompensée ----------
+// Pour l'instant c'est une fausse pub de 3 secondes. Dans l'appli Android, remplacer le contenu de
+// showRewardedAd par l'appel à la vraie publicité (AdMob) et appeler done() quand elle a été vue en entier.
+function showRewardedAd(done){
+  let n=3;$('#adN').textContent=n;$('#adS').classList.add('show');
+  const iv=setInterval(()=>{n--;$('#adN').textContent=n;if(n<=0){clearInterval(iv);$('#adS').classList.remove('show');done()}},1000);
+}
+function watchAd(btn){
+  btn.disabled=true;
+  showRewardedAd(()=>{save.hints++;persist();btn.textContent='✓ +1 indice reçu';toast('💡 +1 indice — tu en as '+save.hints);sfx.link()});
+}
+
+// ---------- Démarrage ----------
+{ // étoiles du fond
+  let sh=[];for(let i=0;i<90;i++)sh.push(`${(Math.random()*100).toFixed(1)}vw ${(Math.random()*100).toFixed(1)}vh 0 ${Math.random()<.15?1:0}px rgba(255,255,255,${(.25+Math.random()*.7).toFixed(2)})`);
+  $('#stars').style.boxShadow=sh.join(',');
+}
+applyTheme();
+if(tuto)load(PACKS[0],0);else backToNormal();
+show('home');
+</script>
+</body>
+</html>
