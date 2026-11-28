@@ -2096,7 +2096,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(ret[scree
 // accueil : profil du joueur + « Continuer » qui relance directement le dernier niveau joué
 function renderHome(){
   const xp=playerXp(),lv=playerLvl(),inLv=xp-(lv-1)*XP_LEVEL;
-  $('#hProf').innerHTML=`<div class="l"><span>Joueur niveau ${lv}</span><small>${inLv} / ${XP_LEVEL} XP</small></div>
+  $('#hProf').innerHTML=`<div class="l"><span>Niveau ${lv}</span><small>${inLv} / ${XP_LEVEL} XP</small></div>
     <div class="xp"><i style="width:${inLv/XP_LEVEL*100}%"></i></div>
     <div class="l"><small>⭐ ${totalStars()}  ·  👑 ${totalCrowns()}  ·  🔥 série ${playStreak()}</small><small>💡 ${save.hints}</small></div>`;
   const last=save.last&&packById(save.last.p),c=$('#hCont');
