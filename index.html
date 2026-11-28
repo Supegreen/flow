@@ -658,6 +658,56 @@ function buildCube(n){
     // milieu de l'arête commune à deux cases de faces différentes (les faces visibles sont toutes à la coordonnée n)
     mid:(a,b)=>P2(c3[a].map((v,k)=>Math.max(v,c3[b][k])))};
 }
+// ---------- Phase 5 : plateaux ronds ----------
+// Même principe que le cube : chaque case a un polygone (quads) et un centre (ctr). Dans le jeu, le plateau est rangé
+// comme une grille : W colonnes = position le long de l'anneau, H rangées = anneaux (ou voies).
+// Voisines : celles de la grille + links (chaque anneau se referme sur lui-même) − cut.
+const GEOS={};
+function geoFinish(o,polys,ctr,outl){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of polys.concat(outl))for(const[x,y]of q){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  const m=.25,nm=([x,y])=>[x-x0+m,y-y0+m];
+  return Object.assign(o,{ctr:ctr.map(nm),quads:polys.map(q=>q.map(nm)),faces:outl.map(q=>q.map(nm)),w:x1-x0+2*m,h:y1-y0+2*m,face:()=>0,flat:true,nm});
+}
+// plateau rond : on relie aussi la dernière case de chaque anneau à la première ; via = point de passage du fil
+// entre deux cases d'un même anneau (sur l'arc, pour que le fil suive la courbe)
+function ringGeo(kind,R,S,pt,ex,outl){
+  const N=R*S,links=new Map(),cut=new Set();links.cut=cut;
+  const lk=(a,b)=>{(links.get(a)||links.set(a,[]).get(a)).push(b);(links.get(b)||links.set(b,[]).get(b)).push(a)};
+  for(let k=0;k<R;k++)lk(k*S,k*S+S-1);
+  const seg=(u0,u1,v,n)=>{const L=[];for(let t=0;t<=n;t++)L.push(pt(u0+(u1-u0)*t/n,v));return L};
+  const polys=[],ctr=[];
+  for(let i=0;i<N;i++){const j=i%S,k=(i/S)|0;polys.push(seg(j,j+1,k,6).concat(seg(j+1,j,k+1,6)));ctr.push(pt(j+.5,k+.5))}
+  const g=geoFinish({kind,links,cut,noEnd:null,L:S,...ex},polys,ctr,outl(seg));
+  g.via=(a,b)=>{const k=(a/S)|0;if(k!==((b/S)|0))return null;const ja=a%S,jb=b%S,u=jb===(ja+1)%S?ja+1:ja;return g.nm(pt(u,k+.5))};
+  if(ex.prep)ex.prep(g,lk);
+  return g;
+}
+// « Cible » : R anneaux de S cases autour d'un petit trou (les cases de l'anneau intérieur font environ 0,85 case de long)
+function buildCible(R,S){
+  const id='c'+R+'-'+S;if(GEOS[id])return GEOS[id];
+  const h=Math.max(.6,.85*S/(2*Math.PI)-.5),pt=(u,v)=>{const a=2*Math.PI*u/S-Math.PI/2,r=h+v;return[r*Math.cos(a),r*Math.sin(a)]};
+  return GEOS[id]=ringGeo('cible',R,S,pt,{},seg=>[seg(0,S,0,96),seg(0,S,R,160)]);
+}
+// « Infini » : une piste de R voies en forme de 8 (deux boucles reliées par deux lignes droites qui se croisent).
+// Au croisement, chaque losange est une case de chaque ligne (deux cases l'une sur l'autre, comme un pont) :
+// on y passe tout droit (pas de changement de voie) et aucun point n'y est posé (noEnd).
+// rho = rayon de la boucle au milieu de la piste ; m = rayon du trou ; une ligne droite fait 2·rho = R+2m cases.
+function buildInfini(R,m){
+  const id='i'+R+'-'+m;if(GEOS[id])return GEOS[id];
+  const rho=R/2+m,a=rho/Math.SQRT2,c=rho*Math.SQRT2,n0=R+2*m,na=Math.round(1.5*Math.PI*(rho-R/4)),L=2*(n0+na),q=Math.SQRT1_2;
+  // point à la position u (en cases, le long de la piste) et à la distance o du milieu de la piste
+  const P=(u,o)=>{u=((u%L)+L)%L;let x,y;
+    if(u<n0){x=-a+q*u-q*o;y=-a+q*u+q*o}
+    else if((u-=n0)<na){const t=-Math.PI/4+u/na*1.5*Math.PI,r=rho-o;x=r*Math.cos(t);y=c+r*Math.sin(t)}
+    else if((u-=na)<n0){x=-a+q*u+q*o;y=a-q*u+q*o}
+    else{u-=n0;const t=Math.PI/4-u/na*1.5*Math.PI,r=rho+o;x=r*Math.cos(t);y=-c+r*Math.sin(t)}
+    return[x,-y]};
+  const pt=(u,v)=>P(u,v-R/2);
+  const cross=j=>(j>=m&&j<m+R)||(j>=n0+na+m&&j<n0+na+m+R);
+  return GEOS[id]=ringGeo('infini',R,L,pt,{prep:g=>{g.noEnd=new Set();
+      for(let j=0;j<L;j++)if(cross(j))for(let k=0;k<R;k++){g.noEnd.add(k*L+j);if(k<R-1)g.cut.add((k*L+j)*1000+(k+1)*L+j)}}},
+    seg=>[seg(0,L,0,4*L),seg(0,L,R,4*L)]);
+}
 const Q=(id,shape,label,W,H,ex)=>({...P(id,shape,label,W,H),salt:true,...ex});
 const LV=['Facile','Moyen','Difficile','Expert','Maître'],LVD=[[0,.35],[.2,.55],[.4,.75],[.6,.95],[.8,1.15]];
 const sq=(id,sh,ns,ex)=>ns.map(n=>Q(id+n,sh,n+'×'+n,n,n,ex));
@@ -701,6 +751,11 @@ const NEW_PACKS=[
   // Phase 4 : cubes 3D (3 faces visibles)
   ...[3,4,5,6,7].map(n=>Q('cu'+n,'Cube',n+'×'+n+'×'+n,n,3*n,{cube:n})),
   ...[6,7,8,9,10].map(n=>Q('cx'+n,'Cube XL',n+'×'+n+'×'+n,n,3*n,{cube:n,dif:[.4,1.1]})),
+  // Phase 5 : labyrinthes (longs murs) et plateaux ronds
+  ...sq('lb','Labyrinthe',[8,9,10,11,12],{variant:'maze'}),
+  ...sq('lz','Labyrinthe XL',[12,13,14,15,16],{variant:'maze',dif:[.3,1.1]}),
+  ...[[3,10],[4,12],[5,14],[6,16],[7,18]].map(([r,n],k)=>Q('ci'+r,'Cible',['Mini','Petite','Moyenne','Grande','Géante'][k],n,r,{geo:()=>buildCible(r,n)})),
+  ...[[2,1],[3,1],[3,2],[4,2],[5,2]].map(([r,m],k)=>Q('if'+r+m,'Infini',LV[k],buildInfini(r,m).L,r,{geo:()=>buildInfini(r,m)})),
 ];
 PACKS.push(...NEW_PACKS);
 // Catégories de la page « Niveaux » (dans cet ordre)
@@ -709,19 +764,20 @@ const CATS=[
   ['Séries',['Série 6×6','Série 7×7','Série 8×8','Série 9×9','Série 10×10']],
   ['Formes',['Rond','Sablier','Anneau','Croix','Losange','Pyramide','Cœur','Cadre','Huit','Piliers']],
   ['Contours libres',['Nuage','Trous']],
-  ['Murs',['Murs','Murs ronds','Murs XL']],
+  ['Murs',['Murs','Murs ronds','Murs XL','Labyrinthe','Labyrinthe XL']],
   ['Couleurs',['Relais','Fusion','Défusion']],
   ['Ponts et passages',['Ponts','Ponts XL','Passages','Passages XL']],
   ['Hexagones',['Hexa','Hexa XL','Ruche']],
   ['Lettres',['Alphabet']],
   ['Cubes 3D',['Cube','Cube XL']],
+  ['Plateaux ronds',['Cible','Infini']],
   ['Grands plateaux',['Géant','Géant rectangle']],
   ['Extrême',['Extrême','Extrême rectangle']],
 ];
 const catOf=sh=>(CATS.find(c=>c[1].includes(sh))||['Autres'])[0];
 // étoiles pour débloquer les nouveaux packs (ignoré tant que TOUT_OUVERT est vrai)
 Object.assign(UNLOCK,{'Ascension':40,'Tour':60,'Losange':45,'Pyramide':70,'Cœur':100,'Cadre':90,'Huit':130,'Piliers':160,
-  'Nuage':150,'Trous':180,'Ponts':140,'Ponts XL':260,'Passages':170,'Passages XL':280,'Hexa':120,'Hexa XL':240,'Ruche':160,'Alphabet':100,'Cube':200,'Cube XL':320,'Murs ronds':110,'Murs XL':220,'Géant':250,'Géant rectangle':300,'Extrême':350,'Extrême rectangle':400});
+  'Nuage':150,'Trous':180,'Ponts':140,'Ponts XL':260,'Passages':170,'Passages XL':280,'Hexa':120,'Hexa XL':240,'Ruche':160,'Alphabet':100,'Cube':200,'Cube XL':320,'Labyrinthe':130,'Labyrinthe XL':240,'Cible':150,'Infini':210,'Murs ronds':110,'Murs XL':220,'Géant':250,'Géant rectangle':300,'Extrême':350,'Extrême rectangle':400});
 [6,7,8,9,10].forEach((n,k)=>UNLOCK['Série '+n+'×'+n]=20+k*40);
 const SHAPES=CATS.flatMap(c=>c[1]).filter(sh=>PACKS.some(p=>p.shape===sh));
 const packById=id=>PACKS.find(p=>p.id===String(id));
@@ -942,7 +998,8 @@ function genRect(W,H,seed,d){
 // Plateaux à forme spéciale (rond, sablier...) :
 // on fait pousser des fils un par un dans les cases libres (en commençant par les coins les plus coincés),
 // puis on recolle les fils trop courts, et on fait la même vérification.
-function genMask(W,H,mask,seed,d,links){
+// noEnd (facultatif) : cases où aucun fil ne doit commencer ni finir
+function genMask(W,H,mask,seed,d,links,noEnd){
   const cells=[];for(let i=0;i<W*H;i++)if(mask[i])cells.push(i);
   const N=cells.length,[nb,A]=withLinks(neighbors(W,H,mask),adjIn(W),links);
   // plafond de 12 fils comme avant pour les plateaux jusqu'à 100 cases (les anciens niveaux ne changent pas)
@@ -959,10 +1016,11 @@ function genMask(W,H,mask,seed,d,links){
     const pickMin=list=>{let best=[],bd=9;for(const c of list){const d=free(c).length;if(d<bd){bd=d;best=[c]}else if(d===bd)best.push(c)}return best[(r()*best.length)|0]};
     let left=N;
     while(left>0){
-      let c=pickMin(cells.filter(v=>!used[v]));
+      const fr=cells.filter(v=>!used[v]),fr2=noEnd?fr.filter(v=>!noEnd.has(v)):fr;
+      let c=pickMin(fr2.length?fr2:fr);
       const p=[c];used[c]=1;left--;
       const max=3+((r()*avg*1.5)|0);
-      while(p.length<max){const f=free(p[p.length-1]).filter(v=>!wouldTouch(p,v,A));if(!f.length)break;c=r()<.3?f[(r()*f.length)|0]:pickMin(f);p.push(c);used[c]=1;left--}
+      while(p.length<max||(noEnd&&noEnd.has(p[p.length-1]))){const f=free(p[p.length-1]).filter(v=>!wouldTouch(p,v,A));if(!f.length)break;c=r()<.3?f[(r()*f.length)|0]:pickMin(f);p.push(c);used[c]=1;left--}
       paths.push(p);
     }
     const merge=(pi,relax)=>{
@@ -985,6 +1043,7 @@ function genMask(W,H,mask,seed,d,links){
           for(let i=0;i<q.length;i++){if(!A(q[i],e))continue;
             for(const qq of[q,q.slice().reverse()]){const j=qq.indexOf(q[i]),q1=qq.slice(0,j+1).concat(pp),q2=qq.slice(j+1);
               if(q2.length&&q2.length<3)continue;
+              if(noEnd&&q2.length&&noEnd.has(q2[0]))continue;
               paths[qi]=q1;if(q2.length)paths[pi]=q2;else paths.splice(pi,1);return true}}}}
       return false;
     };
@@ -1000,6 +1059,7 @@ function genMask(W,H,mask,seed,d,links){
       if(!done){if(bigB&&!relaxed){relaxed=true;continue}ok=false}
     }
     if(!ok||paths.length<3||paths.length>MAXK)continue;
+    if(noEnd&&paths.some(p=>noEnd.has(p[0])||noEnd.has(p[p.length-1])))continue;
     any=any||paths;
     if(noCheck){genInfo={ok:false};return paths}
     const loose=N>150?null:looseSolution(W,H,mask,paths,N>100||(genNew&&N>=64)?6000:BUDGET,links);   // au-delà de 150 cases : pas de vérification (trop longue)
@@ -1067,6 +1127,36 @@ function genWalls(W,H,mask,seed,d,shaped){
   for(let i=0;i<W*H;i++){
     if(i%W<W-1&&!used.has(key(i,i+1))&&r()<frac)walls.add(key(i,i+1));
     if(i+W<W*H&&!used.has(key(i,i+W))&&r()<frac)walls.add(key(i,i+W));
+  }
+  return{segs,walls};
+}
+// ---------- Labyrinthe : de longs murs qui forment des couloirs ----------
+// On part d'un niveau normal, puis on trace des murs en longues lignes, le long des bords des cases, uniquement
+// sur des bords que la solution n'emprunte pas : la solution reste donc toujours possible.
+// Les murs partent souvent du bord du plateau ou d'un mur déjà posé, pour former des lignes continues.
+function genMaze(W,H,mask,seed,d){
+  const segs=genMask(W,H,mask,seed,d),r=rng(seed*37+5),used=new Set(),walls=new Set(),key=(a,b)=>Math.min(a,b)*1000+Math.max(a,b);
+  segs.forEach(p=>{for(let i=1;i<p.length;i++)used.add(key(p[i-1],p[i]))});
+  const DX=[1,0,-1,0],DY=[0,1,0,-1];   // 0 droite, 1 bas, 2 gauche, 3 haut (sur le quadrillage des coins de cases)
+  const edge=(X,Y,k)=>{const X2=X+DX[k],Y2=Y+DY[k];if(X2<0||Y2<0||X2>W||Y2>H)return -1;let a,b;
+    if(k%2===0){if(Y<1||Y>H-1)return -1;const x=Math.min(X,X2);a=(Y-1)*W+x;b=Y*W+x}
+    else{if(X<1||X>W-1)return -1;const y=Math.min(Y,Y2);a=y*W+X-1;b=y*W+X}
+    if(!mask[a]||!mask[b])return -1;const kk=key(a,b);return used.has(kk)||walls.has(kk)?-1:kk};
+  let free=0;for(let i=0;i<W*H;i++){if(!mask[i])continue;if(i%W<W-1&&mask[i+1]&&!used.has(key(i,i+1)))free++;if(i+W<W*H&&mask[i+W]&&!used.has(key(i,i+W)))free++}
+  const target=Math.round(free*(.62-.27*(d==null?.5:d)));   // moins de murs (moins d'aide) quand la difficulté monte
+  const pts=[];
+  for(let t=0;t<500&&walls.size<target;t++){
+    let X,Y;const sd=(r()*4)|0;
+    if(r()<.45){if(sd===0){X=0;Y=1+((r()*(H-1))|0)}else if(sd===1){X=W;Y=1+((r()*(H-1))|0)}else if(sd===2){Y=0;X=1+((r()*(W-1))|0)}else{Y=H;X=1+((r()*(W-1))|0)}}
+    else if(pts.length&&r()<.65){[X,Y]=pts[(r()*pts.length)|0]}
+    else{X=1+((r()*(W-1))|0);Y=1+((r()*(H-1))|0)}
+    let k=(r()*4)|0;const len=2+((r()*Math.max(3,W*.8))|0);
+    for(let n=0;n<len&&walls.size<target;n++){
+      const order=r()<.72?[k,(k+1)%4,(k+3)%4]:r()<.5?[(k+1)%4,(k+3)%4,k]:[(k+3)%4,(k+1)%4,k];
+      let moved=false;
+      for(const kk of order){const e=edge(X,Y,kk);if(e<0)continue;walls.add(e);X+=DX[kk];Y+=DY[kk];pts.push([X,Y]);k=kk;moved=true;break}
+      if(!moved)break;
+    }
   }
   return{segs,walls};
 }
@@ -1171,7 +1261,7 @@ function load(pk,l,o={}){
   // les nouveaux packs (salt) ajoutent un nombre tiré de leur identifiant
   const salt=pk.salt?[...pk.id].reduce((a,c)=>(a*131+c.charCodeAt(0))%1000003,7)*389:0;
   const seed=o.seed!=null?o.seed:(pk.fn?pk.id.charCodeAt(0)*31+W*1000+H*77:W*7919)+l*104729+13+salt;
-  hex=!!pk.hex;cube=pk.cube?buildCube(pk.cube):null;
+  hex=!!pk.hex;cube=pk.cube?buildCube(pk.cube):pk.geo?pk.geo():null;   // plateaux ronds : même mécanique que le cube
   if(pk.maskGen)mask=pk.maskGen(W,H,seed,l);
   else{mask=new Uint8Array(W*H);for(let i=0;i<W*H;i++)mask[i]=pk.fn?(pk.fn(i%W,(i/W)|0,W,H)?1:0):1}
   cellCount=mask.reduce((a,b)=>a+b,0);
@@ -1182,9 +1272,10 @@ function load(pk,l,o={}){
   const dr=pk.dif||[0,1],dif=mode==='normal'?dr[0]+(dr[1]-dr[0])*l/(PER_PACK-1):.5;
   // ponts / passages : leur nombre augmente avec la difficulté et la taille du plateau
   const nExtra=dd=>1+Math.round(Math.max(0,dd)*1.5)+(cellCount>=64?1:0);
-  const make1=(sd,dif)=>pk.variant==='walls'?genWalls(W,H,mask,sd,dif,shaped):pk.variant==='relay'?genRelay(W,H,mask,sd,dif)
+  const make1=(sd,dif)=>pk.variant==='maze'?genMaze(W,H,mask,sd,dif):pk.variant==='walls'?genWalls(W,H,mask,sd,dif,shaped):pk.variant==='relay'?genRelay(W,H,mask,sd,dif)
     // hexagones : au-delà de 100 cases, pas de vérification d'unicité (elle n'aboutit jamais et coûte cher)
     // cubes : même chose, avec le voisinage du cube
+    :pk.geo?(()=>{noCheck=cellCount>100;try{return{segs:genMask(W,H,mask,sd,dif,cube.links,cube.noEnd)}}finally{noCheck=false}})()
     :pk.cube?(()=>{noCheck=cellCount>100;try{return{segs:genMask(W,H,mask,sd,dif,cube.links)}}finally{noCheck=false}})()
     :pk.hex?(()=>{noCheck=cellCount>100;try{return{segs:genMask(W,H,mask,sd,dif,hexLinks(W,H,mask))}}finally{noCheck=false}})()
     :pk.variant==='bridges'?genBridges(W,H,mask,sd,dif,nExtra(dif)):pk.variant==='warps'?genWarps(W,H,mask,sd,dif,nExtra(dif))
@@ -1295,6 +1386,16 @@ function tryStep(c){
 
 function cellAt(e){
   const r=cv.getBoundingClientRect();
+  if(cube&&cube.kind){   // plateaux ronds : la case sous le doigt (au croisement de l'Infini, deux cases se superposent)
+    const u=(e.clientX-r.left)/r.width*boardW(),v=(e.clientY-r.top)/r.height*boardH(),cand=[];
+    for(let i=0;i<W*H;i++){const q=cube.quads[i];let ins=false;
+      for(let a=0,b=q.length-1;a<q.length;b=a++){const[xa,ya]=q[a],[xb,yb]=q[b];if((ya>v)!==(yb>v)&&u<(xb-xa)*(v-ya)/(yb-ya)+xa)ins=!ins}
+      if(ins)cand.push(i)}
+    if(cand.length<2)return cand.length?cand[0]:-1;
+    // deux cases l'une sur l'autre : on prend celle qui continue le fil en cours, sinon celle qui porte déjà un fil
+    if(active>=0){const ap=paths[active],last=ap[ap.length-1],f=cand.find(i=>i===last)??cand.find(i=>adj(last,i))??cand.find(i=>ap.includes(i));if(f!=null)return f}
+    return cand.find(i=>dots[i]>=0)??cand.find(i=>paths.some(p=>p.includes(i)))??cand[0];
+  }
   if(cube){   // cube : la case (losange) sous le doigt
     const u=(e.clientX-r.left)/r.width*boardW(),v=(e.clientY-r.top)/r.height*boardH();
     for(let i=0;i<W*H;i++){const q=cube.quads[i];let pos=0,neg=0;
@@ -1350,6 +1451,8 @@ cv.addEventListener('pointermove',e=>{
       if(hex||cube){   // hexagones, cube : la voisine la plus proche du doigt
         const[u,v]=cxy(c);let nx=-1,bd=1e9;
         for(let j=0;j<W*H;j++)if(mask[j]&&adj(last,j)){const[a,b]=cxy(j),d=(a-u)**2+(b-v)**2;if(d<bd){bd=d;nx=j}}
+        // plateaux ronds : on n'avance que si on se rapproche vraiment du doigt (évite les allers-retours au croisement)
+        if(cube&&cube.kind){const[a,b]=cxy(last);if(bd>=(a-u)**2+(b-v)**2-1e-6)break}
         if(nx<0||!tryStep(nx))break;continue;
       }
       const lx=last%W,ly=(last/W)|0,cx=c%W,cy=(c/W)|0;
@@ -1688,6 +1791,8 @@ function renderRecipe(){
   const el=$('#recipe');
   if(walls.size){el.innerHTML='<small>▮ Les lasers ne traversent pas les murs.</small>';el.classList.add('show');return}
   if(bridges.size){el.innerHTML='<small>▢ Pont : deux couleurs peuvent s\'y croiser, chacune tout droit.</small>';el.classList.add('show');return}
+  if(cube&&cube.kind==='cible'){el.innerHTML='<small>⭕ Cible : chaque anneau se referme, un fil peut en faire le tour.</small>';el.classList.add('show');return}
+  if(cube&&cube.kind==='infini'){el.innerHTML='<small>∞ Infini : au croisement, les fils passent tout droit, l\'un par-dessus l\'autre.</small>';el.classList.add('show');return}
   if(cube){el.innerHTML='<small>🧊 Cube : les fils passent d\'une face à l\'autre par les arêtes.</small>';el.classList.add('show');return}
   if(hex){el.innerHTML='<small>⬢ Hexagones : chaque case a 6 voisines, les fils peuvent aussi partir en biais.</small>';el.classList.add('show');return}
   if(warps.size){el.innerHTML='<small>▸ Flèche au bord : glisse hors de la grille, le fil revient du côté opposé. Reprends-le là-bas.</small>';el.classList.add('show');return}
@@ -1736,7 +1841,7 @@ function draw(){
   ctx.fillStyle=T.cell;
   for(let i=0;i<W*H;i++)if(mask[i])fillCell(i,true);
   // cube : le dessus un peu éclairé, les côtés dans l'ombre (effet de relief)
-  if(cube)for(let i=0;i<W*H;i++){const f=cube.face(i);ctx.fillStyle=f===0?'rgba(255,255,255,.07)':f===1?'rgba(0,0,0,.12)':'rgba(0,0,0,.24)';fillCell(i)}
+  if(cube&&!cube.flat)for(let i=0;i<W*H;i++){const f=cube.face(i);ctx.fillStyle=f===0?'rgba(255,255,255,.07)':f===1?'rgba(0,0,0,.12)':'rgba(0,0,0,.24)';fillCell(i)}
   // cases occupées (teinte)
   VP.forEach((p,c)=>{ctx.fillStyle=rgba(COLORS[c],isDone(c)?.2:.1);for(const i of p)fillCell(i)});
   // cases vides qui clignotent quand tout est relié mais que le plateau n'est pas plein
@@ -1779,8 +1884,9 @@ function draw(){
   }
   if(walls.size){   // murs : traits épais et lumineux sur les bords des cases
     ctx.strokeStyle='#fff';ctx.shadowColor=T.edge;ctx.shadowBlur=s*.28;ctx.lineWidth=Math.max(3,s*.12);ctx.lineCap='round';ctx.beginPath();
+    const wg=pack.variant==='maze'?0:s*.07;   // labyrinthe : murs sans espace, pour des lignes continues
     for(const k of walls){const a=(k/1000)|0,b=k%1000,x=a%W,y=(a/W)|0;
-      if(b===a+1){ctx.moveTo((x+1)*s,y*s+s*.07);ctx.lineTo((x+1)*s,(y+1)*s-s*.07)}else{ctx.moveTo(x*s+s*.07,(y+1)*s);ctx.lineTo((x+1)*s-s*.07,(y+1)*s)}}
+      if(b===a+1){ctx.moveTo((x+1)*s,y*s+wg);ctx.lineTo((x+1)*s,(y+1)*s-wg)}else{ctx.moveTo(x*s+wg,(y+1)*s);ctx.lineTo((x+1)*s-wg,(y+1)*s)}}
     ctx.stroke();ctx.shadowBlur=0;
   }
   // passages : une petite flèche sur chaque bord ouvert, qui montre qu'on ressort de l'autre côté
@@ -1807,6 +1913,7 @@ function draw(){
     const trace=()=>{ctx.beginPath();p.forEach((i,k)=>{const[x,y]=cc(i);if(!k){ctx.moveTo(x,y);return}
       const q=p[k-1];
       if(cube&&cube.face(q)!==cube.face(i)){const[mx,my]=cube.mid(q,i);ctx.lineTo(mx*s,my*s)}   // le fil passe par l'arête
+      if(cube&&cube.via){const w=cube.via(q,i);if(w)ctx.lineTo(w[0]*s,w[1]*s)}             // plateaux ronds : le fil suit l'arc
       if(warps.size&&!gridAdj(q,i)){const[qx,qy]=cc(q),hz=((q/W)|0)===((i/W)|0),dx=hz?(q%W===W-1?1:-1):0,dy=hz?0:(((q/W)|0)===H-1?1:-1);
         ctx.lineTo(qx+dx*s*.5,qy+dy*s*.5);ctx.moveTo(x-dx*s*.5,y-dy*s*.5)}
       ctx.lineTo(x,y)})};
