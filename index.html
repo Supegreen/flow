@@ -27,6 +27,7 @@ button:active{transform:scale(.95)}
 button:disabled{opacity:.35}
 .rb{width:44px;height:44px;border-radius:50%;flex:none;font-size:18px;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 35% 30%,#2a2f9a,#0e1150);border:1.5px solid var(--line);box-shadow:0 0 10px var(--glow),inset 0 1px 0 rgba(255,255,255,.25)}
+.rb .arr{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .panel{background:var(--glass);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 0 16px var(--glow),inset 0 0 24px rgba(80,90,255,.12)}
 .pill{display:flex;align-items:center;justify-content:center;gap:12px;width:min(250px,74vw);padding:13px 20px;border-radius:999px;font-size:17px;font-weight:700;
   background:linear-gradient(#1b1a6a,#0c0b3c);border:1.5px solid var(--line);box-shadow:0 0 12px var(--glow),inset 0 1px 0 rgba(255,255,255,.2)}
@@ -358,7 +359,7 @@ body.plain canvas{filter:none}
 
 <div id="app">
   <header>
-    <button class="rb" id="btnBack" title="Retour au choix des niveaux">←</button>
+    <button class="rb" id="btnBack" title="Retour au choix des niveaux"><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11.5 5.5L5 12l6.5 6.5"/></svg></button>
     <div id="lvlName"></div>
     <button class="rb" id="btnSettings" title="Paramètres">⚙</button>
   </header>
@@ -396,13 +397,13 @@ body.plain canvas{filter:none}
 </div>
 
 <div class="screen" id="modes">
-  <div class="top"><button class="rb" data-back>←</button><h2>Niveaux</h2></div>
+  <div class="top"><button class="rb" data-back><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11.5 5.5L5 12l6.5 6.5"/></svg></button><h2>Niveaux</h2></div>
   <div id="modesL" class="all"></div>
   <div class="panel" id="totals2"></div>
 </div>
 
 <div class="screen" id="levels">
-  <div class="top"><button class="rb" data-back>←</button><h2>Sélection des niveaux</h2></div>
+  <div class="top"><button class="rb" data-back><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11.5 5.5L5 12l6.5 6.5"/></svg></button><h2>Sélection des niveaux</h2></div>
   <div class="worlds" id="shapes"></div>
   <div class="tabs" id="sizes"></div>
   <div class="pages" id="grid"></div>
@@ -410,24 +411,24 @@ body.plain canvas{filter:none}
 </div>
 
 <div class="screen" id="shop">
-  <div class="top"><button class="rb" data-back>←</button><h2>Boutique</h2></div>
+  <div class="top"><button class="rb" data-back><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11.5 5.5L5 12l6.5 6.5"/></svg></button><h2>Boutique</h2></div>
   <div class="col" id="shopL"></div>
   <div class="note">La boutique est en préparation : les achats seront activés dans la version Google Play. Rien n'est payant pour l'instant.</div>
 </div>
 
 <div class="screen" id="themesS">
-  <div class="top"><button class="rb" data-back>←</button><h2>Thèmes</h2></div>
+  <div class="top"><button class="rb" data-back><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11.5 5.5L5 12l6.5 6.5"/></svg></button><h2>Thèmes</h2></div>
   <div id="tiles"></div>
   <div class="col" id="cbL"></div>
 </div>
 
 <div class="screen" id="defis">
-  <div class="top"><button class="rb" data-back>←</button><h2>Défis</h2></div>
+  <div class="top"><button class="rb" data-back><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11.5 5.5L5 12l6.5 6.5"/></svg></button><h2>Défis</h2></div>
   <div class="col" id="defisL"></div>
 </div>
 
 <div class="screen" id="settings">
-  <div class="top"><button class="rb" data-back>←</button><h2>Paramètres</h2></div>
+  <div class="top"><button class="rb" data-back><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11.5 5.5L5 12l6.5 6.5"/></svg></button><h2>Paramètres</h2></div>
   <div class="col" id="setL"></div>
 </div>
 
@@ -737,6 +738,7 @@ try{save=JSON.parse(localStorage.getItem('filafil')||'{}')}catch(e){}
 save.done=save.done||{};            // niveau -> {moves, stars, crown}
 save.unlocked=save.unlocked||{};
 save.daily=save.daily||{last:'',streak:0};
+save.play=save.play||{last:'',streak:0};   // série de jours de jeu (accueil)
 if(save.hints==null)save.hints=START_HINTS;
 if(save.sound==null)save.sound=true;
 save.cb=save.cb||'none';            // daltonisme : none | protan | deutan | tritan | achro
@@ -780,7 +782,9 @@ const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const today=()=>fmt(new Date());
 const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return fmt(d)};
 const dayNum=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
-const streakNow=()=>(save.daily.last===today()||save.daily.last===yesterday())?save.daily.streak:0;
+const streakNow=()=>(save.daily.last===today()||save.daily.last===yesterday())?save.daily.streak:0;   // série du défi du jour
+const playStreak=()=>(save.play.last===today()||save.play.last===yesterday())?save.play.streak:0;      // série de jours de jeu
+const bumpPlay=()=>{const t=today();if(save.play.last===t)return;save.play.streak=save.play.last===yesterday()?save.play.streak+1:1;save.play.last=t};
 // semaines comptées à partir d'un lundi (le 01/01/1970 était un jeudi)
 const weekNum=()=>Math.floor((dayNum()+3)/7);
 function weekState(){
@@ -1424,6 +1428,7 @@ function check(){
   winDelay=startReplay()+500;
   const perfect=moves<=k&&!hintsUsed,stars=hintsUsed?1:perfect?3:2;
   const lines=[],starTxt='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  bumpPlay();persist();
   if(mode==='weekly'){
     const wk=weekState();
     if(!wk.done.includes(level)){
@@ -1957,7 +1962,7 @@ function renderHome(){
   const xp=playerXp(),lv=playerLvl(),inLv=xp-(lv-1)*XP_LEVEL;
   $('#hProf').innerHTML=`<div class="l"><span>Joueur niveau ${lv}</span><small>${inLv} / ${XP_LEVEL} XP</small></div>
     <div class="xp"><i style="width:${inLv/XP_LEVEL*100}%"></i></div>
-    <div class="l"><small>⭐ ${totalStars()}  ·  👑 ${totalCrowns()}  ·  🔥 série ${streakNow()}</small><small>💡 ${save.hints}</small></div>`;
+    <div class="l"><small>⭐ ${totalStars()}  ·  👑 ${totalCrowns()}  ·  🔥 série ${playStreak()}</small><small>💡 ${save.hints}</small></div>`;
   const last=save.last&&packById(save.last.p),c=$('#hCont');
   c.style.display=last&&!tuto?'':'none';
   if(last){
