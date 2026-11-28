@@ -1550,7 +1550,7 @@ function check(){
     if(!wk.done.includes(level)){
       wk.done.push(level);
       if(wk.done.length===WEEK_N){save.hints+=WEEK_REWARD;lines.push('🏆 Défi de la semaine terminé !',`🎁 +${WEEK_REWARD} indices`)}
-      else lines.push(`📆 Défi de la semaine : ${wk.done.length} / ${WEEK_N}`);
+      else lines.push(`📆 Défi de la semaine :<br>${wk.done.length} / ${WEEK_N}`);
     }
     persist();
     winShare=`Flow by Teloumy · 📆 Défi de la semaine (${pack.shape}) : ${wk.done.length}/${WEEK_N} ${starTxt}`;
@@ -1560,7 +1560,7 @@ function check(){
     const t=today();
     if(save.daily.last!==t){
       save.daily.streak=save.daily.last===yesterday()?save.daily.streak+1:1;save.daily.last=t;save.hints++;
-      lines.push(`📅 Défi du jour réussi ! Série : ${save.daily.streak} 🔥`,'🎁 +1 indice');
+      lines.push(`📅 Défi du jour réussi !<br>Série : ${save.daily.streak} 🔥`,'🎁 +1 indice');
     }else lines.push('📅 Défi du jour déjà validé aujourd\'hui.');
     persist();
     winShare=`Flow by Teloumy · 📅 Défi du jour ${new Date().toLocaleDateString('fr-FR')} ✅ ${starTxt} en ${moves} coups · série 🔥 ${streakNow()}`;
@@ -1568,16 +1568,16 @@ function check(){
   }
   const before=SHAPES.filter(shapeOpen),prev=save.done[key],crown=crownOk,hadWorld=packCrown(pack);
   save.done[key]={moves:prev?Math.min(prev.moves,moves):moves,stars:Math.max(prev&&prev.stars||0,stars),crown:!!(prev&&prev.crown)||crown};
-  if(!prev){save.wins++;if(save.wins%HINT_EVERY===0){save.hints++;lines.push(`🎁 ${HINT_EVERY} niveaux réussis : +1 indice`)}}
+  if(!prev){save.wins++;if(save.wins%HINT_EVERY===0){save.hints++;lines.push(`🎁 ${HINT_EVERY} niveaux réussis :<br>+1 indice`)}}
   if(crown)sfx.crown();
   if(!hadWorld&&packCrown(pack))lines.push(`Monde ${pack.shape} ${pack.label}<br>entièrement<br>couronné !`);
-  SHAPES.filter(shapeOpen).forEach(s=>{if(!before.includes(s))lines.push(`🔓 Nouvelle forme débloquée : ${s} !`)});
+  SHAPES.filter(shapeOpen).forEach(s=>{if(!before.includes(s))lines.push(`🔓 Nouvelle forme débloquée :<br>${s} !`)});
   // récapitulatif quand le pack vient d'être terminé (30 niveaux réussis)
   if(!prev&&doneIn(pack)===PER_PACK){let st=0;for(let l=0;l<PER_PACK;l++)st+=save.done[pack.id+'-'+l].stars||0;
-    lines.push(`🏁 Pack ${pack.shape} ${pack.label} terminé : ${st} / ${PER_PACK*3} ⭐`)}
+    lines.push(`🏁 Pack ${pack.shape} ${pack.label} terminé :<br>${st} / ${PER_PACK*3} ⭐`)}
   // niveau de joueur : chaque nouveau niveau rapporte un indice
   const lv=playerLvl();
-  if(lv>save.plvl){const n=lv-save.plvl;save.hints+=n;save.plvl=lv;lines.push(`⬆ Niveau de joueur ${lv} ! +${n} indice${n>1?'s':''}`)}
+  if(lv>save.plvl){const n=lv-save.plvl;save.hints+=n;save.plvl=lv;lines.push(`⬆ Niveau de joueur ${lv} !<br>+${n} indice${n>1?'s':''}`)}
   persist();
   winShare=`Flow by Teloumy · ✅ ${pack.shape} ${pack.label} · niveau ${level+1} ${starTxt}${save.done[key].crown?' 👑':''} · joueur niv. ${playerLvl()}`;
   showWin('Niveau terminé !',stars,lines,['Suivant',()=>go(1)],['Rester ici',null]);
